@@ -21,7 +21,7 @@
 
  **/
 
-// Code :
+// Code (Boiler plate) :
 public class A_HelloWorld {
     public static void main(String[] args) {
         System.out.println("Hello World!");
@@ -36,7 +36,7 @@ public class A_HelloWorld {
  1. public class HelloWorld01
  --------------------------------------------------
 
- - public → It is called Access modifier (Allows the JVM to access the method)
+ - public → It is called Access modifier (Allows the JVM to access this class)
  - class → Keyword used to declare a class.
  - HelloWorld01 → Name of the class.
 
@@ -76,6 +76,8 @@ public class A_HelloWorld {
  → Array of String values used to receive command-line arguments.
 
 
+# Major Questions Asked Frequently -
+
  WHY is main() public?
  The JVM needs to access main() from outside the class when starting the application.
  Therefore, main() is declared public.
@@ -104,7 +106,6 @@ public class A_HelloWorld {
  args[0] = "Hello"
  args[1] = "Java"
 
-
  CAN we change the name args?
  Yes.
  args is only the parameter name.
@@ -118,7 +119,6 @@ public class A_HelloWorld {
 
  System.out.println() is used to display output on the console.
 
-
  System?
  System is a predefined class from the java.lang package.
  It provides access to system-related functionality.
@@ -126,8 +126,7 @@ public class A_HelloWorld {
  out?
  out is a standard output stream provided by the System class.
  It is used to send output to the console.
- More precisely, System.out refers to a PrintStream object.
-
+ More precisely, System.out refers to a PrintStream object (Stream Concept we will learn ahead)
 
  println()?
  println() is a method of PrintStream.
@@ -135,9 +134,8 @@ public class A_HelloWorld {
  1. Prints the supplied value.
  2. Moves the cursor to the next line.
 
-
- WHY use println()?
- It is commonly used to display information, debugging messages, and program results on the console.
+ Inshort
+ There is a System class with "out" named variable and this class provides object called PrintStream and println is method of PrintStream Object
 
  */
 
