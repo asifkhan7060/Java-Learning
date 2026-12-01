@@ -18,7 +18,11 @@
 
 ## 🤔 What is Java?
 
-Java is a high-level, class-based, object-oriented programming language designed to be portable and suitable for developing applications ranging from small programs to large-scale enterprise systems.
+Java is a high-level, class-based, object-oriented programming language designed to be portable and suitable for developing applications ranging from small programs to large-scale enterprise systems (Banking,E-commerce backends,Airline booking systems etc)
+
+- **High-level** - Java uses human-readable syntax similar to English-like keywords (public, class, if, else, while).
+- **Class-based** - Almost all code in Java lives inside classes, which act as blueprints
+- **Object-oriented** - Programs are structured around "objects" that bundle data (attributes) and behavior (methods) together
 
 Java follows the principle:
 
