@@ -18,7 +18,7 @@
 
 ## 🤔 What is Java?
 
-Java is a high-level, class-based, object-oriented programming language designed to be portable and suitable for developing applications ranging from small programs to large-scale enterprise systems (Banking,E-commerce backends,Airline booking systems etc)
+Java is a high-level, class-based, object-oriented programming language designed to be portable and suitable for developing applications ranging from small programs to large-scale enterprise systems (Banking,E-commerce backends,Airline booking systems..)
 
 - **High-level** - Java uses human-readable syntax similar to English-like keywords (public, class, if, else, while).
 - **Class-based** - Almost all code in Java lives inside classes, which act as blueprints
@@ -27,8 +27,6 @@ Java is a high-level, class-based, object-oriented programming language designed
 Java follows the principle:
 
 > **Write Once, Run Anywhere (WORA)**
-
-Java is widely used for backend, enterprise, cloud, Android and other types of applications.
 
 ---
 
@@ -97,6 +95,11 @@ Designed for:
 - Earlier generations of mobile devices
 
 It is less common in mainstream Java development today.
+
+### NOTE -
+
+Installing the JDK only gives you Java SE, so you add Java EE separately via Maven (pom.xml), and pick each edition based on your app.
+- What each is used for: Java SE is the core foundation, Java EE builds websites/APIs/databases, Java ME powers tiny IoT devices, and JavaFX creates desktop UIs.
 
 ---
 
