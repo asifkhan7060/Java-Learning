@@ -17,24 +17,6 @@ package E_operators;
  true
  false
 
- Logical Operators are commonly used in:
-
- - if statements
- - if-else statements
- - loops
- - decision making
-
- Example:
-
- boolean isAdult = true;
- boolean hasLicense = true;
-
- Here:
-
- isAdult and hasLicense → Operands
- && → Logical Operator
-
-
  ====================================================
  1) Logical AND Operator (&&)
  ====================================================
@@ -120,19 +102,6 @@ package E_operators;
 
  If the first condition is true,
  Java does not evaluate the second condition.
-
-
- ====================================================
- Applications of Logical Operators
- ====================================================
-
- Used in:
-
- - Age Verification
- - Login Systems
- - Eligibility Checking
- - Access Control
- - Decision Making
 
  */
 

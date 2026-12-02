@@ -12,16 +12,6 @@ package E_operators;
  Unary Operators are operators that work on only
  one operand (single value or variable).
 
- Example:
-
- int a = 10;
-
- Here:
-
- ++a → Unary Operation
- a → Operand
-
-
  ====================================================
  1) Unary Plus Operator (+)
  ====================================================
@@ -185,19 +175,7 @@ package E_operators;
 
  Output:
  false
-
- ====================================================
- Applications of Unary Operators
- ====================================================
-
- Used in:
-
- - Counters
- - Loops
- - Boolean Reversal
- - Mathematical Operations
- - Variable Updates
-
+ 
  */
 
 public class F_UnaryOperators {

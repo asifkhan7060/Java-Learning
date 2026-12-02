@@ -1,4 +1,3 @@
-
 package E_operators;
 
 /**
@@ -141,18 +140,6 @@ package E_operators;
  "=" is Assignment Operator.
  "==" is Relational Operator.
  "===" is not in java... it is in Javascript for strict type checking
-
- ====================================================
- Applications of Relational Operators
- ====================================================
-
- Used in:
-
- - if statements
- - if-else statements
- - loops
- - decision making
- - logical expressions
  
  */
 

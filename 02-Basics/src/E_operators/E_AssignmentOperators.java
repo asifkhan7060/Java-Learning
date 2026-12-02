@@ -127,18 +127,6 @@ package E_operators;
  Example:
  x %= 3;
 
- ====================================================
- Applications of Assignment Operators
- ====================================================
-
- Used in:
-
- - Calculations
- - Counters
- - Loops
- - Score Tracking
- - Updating Variables
-
  */
 
 public class E_AssignmentOperators {

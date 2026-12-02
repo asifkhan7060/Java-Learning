@@ -129,13 +129,12 @@ package E_operators;
  Output:
  1
 
- Explanation:
-
- 10 ÷ 3 = 3 remainder 1
-
- Therefore:
-
- 10 % 3 = 1
+ 3  <-- Quotient (10 / 3)
+ +----
+ 3  | 10
+ -9
+ -----
+ 1  <-- Remainder (10 % 3)
 
  */
 

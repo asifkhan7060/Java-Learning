@@ -90,8 +90,42 @@ package E_operators;
  -6
 
  Note:
- Java uses 2's complement representation
- for negative numbers.
+ Java uses 2's complement representation for negative numbers.
+
+
+ How 6 appears here ?
+
+ Step 1: Write 5 in binary
+ 5  =  0101
+
+ Step 2: Apply ~ (Flip every bit: 0->1, 1->0)
+ ~5  =  1010   <-- Starts with '1', so Java knows it is NEGATIVE (-)
+
+ Step 3: How Java reads the value of 1010 (2's Complement)
+ 1010
+ Flip bits again  ->  0101  (which is 5)
+ Add 1            ->  +  1
+ ------
+ 0110  (which is 6)
+
+ Result: Combine the minus sign from Step 2 + the 6 from Step 3 = -6
+
+
+ What if we got +ve ?
+
+ Step 1: Write -6 in binary (from earlier)
+ -6  =  1010   <-- Starts with '1' (Negative)
+
+ Step 2: Apply ~ (Flip every bit: 1->0, 0->1)
+ ~(-6) = 0101   <-- Starts with '0', so Java knows it is POSITIVE (+)
+
+ Step 3: How Java reads 0101
+ Because it starts with '0', Java does NOT do 2's complement.
+ It just reads the binary normally:
+ 0101  =  5
+
+ Result: Combine the plus sign from Step 2 + the 5 from Step 3 = +5
+
 
 
  ====================================================
@@ -111,12 +145,29 @@ package E_operators;
  Output:
  10
 
- Explanation:
- 5 × 2¹ = 10
+ Working -
+
+ Step 1: Write 5 in binary (using place values: 8  4  2  1)
+ 5       =   0  1  0  1    (4 + 1 = 5)
+
+ Step 2: Shift every bit 1 place to the LEFT (<< 1)
+ - Drop the leftmost '0'
+ - Move '1  0  1' one step left
+ - Fill the empty rightmost spot with '0'
+
+ 0  1  0  1
+  /  /  /
+ 1  0  1  0  <-- New '0' added on the right
+
+ Step 3: Read the new binary value (8  4  2  1)
+ 1010    =   8 + 0 + 2 + 0  =  10
+
+ Result: 5 << 1 = 10
+
 
 
  ====================================================
- 6) Right Shift Operator (>>)
+ 6) Signed Right Shift Operator (>>)
  ====================================================
 
  Purpose:
@@ -131,9 +182,6 @@ package E_operators;
 
  Output:
  5
-
- Explanation:
- 10 ÷ 2¹ = 5
 
 
  ====================================================
@@ -154,18 +202,23 @@ package E_operators;
  Output:
  5
 
+ Right Shift Operator (>>) & Unsigned Right Shift Operator (>>>)
+ Above 2 are same ?
 
- ====================================================
- Applications of Bitwise Operators
- ====================================================
+ No, they are only the same for positive numbers — they behave completely differently on negative numbers.
 
- Used in:
+ Take ex : -20 (starts with '1' because it is negative):
+ -20   =   1  1  0  0
 
- - Competitive Programming
- - Cryptography
- - Device Drivers
- - Embedded Systems
- - Performance Optimization
+ 1. Signed Right Shift (-20 >> 1) -> Keeps the '1' sign bit on the left
+             1  1  0  0
+              \  \  \
+ Copy '1'-> 1  1  1  0   <-- Still starts with '1' (Result stays NEGATIVE: -10)
+
+ 2. Unsigned Right Shift (-20 >>> 1) -> Forces '0' on the left
+              1  1  0  0
+               \  \  \
+ Force '0'-> 0  1  1  0   <-- Now starts with '0' (Result becomes POSITIVE!)
 
  */
 

@@ -11,8 +11,7 @@ public class A_OperatorsWithPrecedence {
 
  What Are Operators?
 
- Operators are special symbols used to perform
- operations on operands (variables or values).
+ Operators are special symbols used to perform operations on operands (variables or values).
 
  Example:
 
@@ -28,7 +27,6 @@ public class A_OperatorsWithPrecedence {
 
  Operators help perform calculations, comparisons,
  logical decisions, assignments, and bit-level operations.
-
 
  ====================================================
  TYPES OF OPERATORS IN JAVA
@@ -122,20 +120,17 @@ public class A_OperatorsWithPrecedence {
 
  Based on Number of Operands:
 
- Unary Operators
- Work on 1 operand.
+ Unary Operators - Work on 1 operand.
 
  Example:
  ++a
 
- Binary Operators
- Work on 2 operands.
+ Binary Operators - Work on 2 operands.
 
  Example:
  a + b
 
- Ternary Operators
- Work on 3 operands.
+ Ternary Operators - Work on 3 operands.
 
  Example:
  condition ? value1 : value2
