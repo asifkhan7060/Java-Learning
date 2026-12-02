@@ -32,11 +32,11 @@ public class A_VariablesBasics {
         System.out.println("Hello! " + name + ". You are " + b + " years old");
 
 
-        // About Constants - If we need a variable that cant be overwritten by anyone then we use const keyword with it (i.e final)
+        // About Constants - If we need a variable that cant be overwritten by anyone then we use final keyword with it
         final int CONST_VALUE = 50;
         System.out.println(CONST_VALUE);
-        // x = 100;
-        // System.out.println(x);     Error : java: cannot assign a value to final variable x
+        // CONST_VALUE = 100;
+        // System.out.println(CONST_VALUE);     Error : java: cannot assign a value to final variable CONST_VALUE
 
 
         // Different types of comments :

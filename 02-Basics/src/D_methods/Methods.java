@@ -2,106 +2,53 @@ package D_methods;
 
 /**
  ====================================================
- METHODS IN JAVA
+ What is METHODS IN JAVA
  ====================================================
 
- 🔹 What Is a Method (Function)?
+ A method is a reusable block of code designed to
+ perform a specific task whenever it is called.
 
- A Method is a block of code that performs a
- specific task.
+ It helps keep your program organized and prevents you
+ from writing the same code repeatedly.
 
- Methods help us avoid writing the same code
- repeatedly.
+ Interview Q - If we have a Loop then why need for method
 
- A method can be called whenever its functionality
- is needed.
-
+ -> Loops repeat a task consecutively in one single spot,
+ while methods let you reuse a task at different times and places across your entire program.
 
  ====================================================
  Why Methods Are Needed
  ====================================================
 
- Without methods, the same code may be written
- multiple times.
+ Without methods, the same code may be written multiple times.
 
  Example:
 
  System.out.println("Hello");
  System.out.println("Welcome to Skywards");
 
- If the same code appears 10 times, maintaining
- it becomes difficult.
+ If the same code appears 10 times, maintaining it becomes difficult.
 
  Methods solve this problem by keeping the code
  in one place and reusing it whenever required.
 
-
  ====================================================
- Method Creation Syntax
+ Method Creation and Calling Syntax
  ====================================================
 
- accessModifier static returnType methodName() {
+ accessModifier static (if req) returnType methodName() {
  // code
  }
 
  Example:
-
  private static void sayHello() {
  System.out.println("Hello");
  }
 
-
- ====================================================
- Method Calling Syntax
- ====================================================
-
- methodName();
+ methodName(); // Calling syntax
 
  Example:
-
  sayHello();
-
-
- ====================================================
- How Methods Work
- ====================================================
-
- Step 1:
- Method is defined.
-
- Step 2:
- Method is called.
-
- Step 3:
- Control goes to method body.
-
- Step 4:
- Method executes statements.
-
- Step 5:
- Control returns back to caller.
-
-
- ====================================================
- Example 1 : Simple Method
- ====================================================
-
- Method:
-
- private static void sayHello() {
- System.out.println("Hello");
- System.out.println("Welcome to Skywards");
- }
-
- Method Call:
-
- sayHello();
-
- Output:
-
- Hello
- Welcome to Skywards
-
 
  ====================================================
  Method Reusability
@@ -118,13 +65,11 @@ package D_methods;
  This executes the same code three times
  without rewriting it.
 
-
  ====================================================
  Method Parameters
  ====================================================
 
- Parameters are variables that receive values
- when a method is called.
+ Parameters are variables that receive values when a method is called.
 
  Syntax:
 
@@ -144,8 +89,7 @@ package D_methods;
  Method Arguments
  ====================================================
 
- Arguments are actual values passed to
- parameters.
+ Arguments are actual values passed to parameters.
 
  Example:
 
@@ -155,80 +99,20 @@ package D_methods;
 
  "John" → Argument
 
-
  ====================================================
- Example 2 : Method With Parameter
- ====================================================
-
- Method:
-
- private static void sayHello(String name) {
- System.out.println("Hello, " + name);
- }
-
- Calls:
-
- sayHello("John");
- sayHello("Michael");
- sayHello("Mohan");
- sayHello("Sunil");
-
- Output:
-
- Hello, John
- Hello, Michael
- Hello, Mohan
- Hello, Sunil
-
-
- ====================================================
- Return Type
- ====================================================
-
- A method may return a value after execution.
-
- Syntax:
-
- returnType methodName() {
- return value;
- }
-
- Example:
-
- private static int add(int a, int b)
-
- Return Type:
-
- int
-
-
- ====================================================
- Example 3 : Method Returning Value
+ Method with parameter and Returning Value
  ====================================================
 
  int add(int a, int b) {
+ System.out.println(a+b);
  return a + b;
  }
 
  Method Call:
 
- add(10, 20);
+ store = add(10, 20);
 
- Output:
-
- 30
-
-
- ====================================================
- Advantages of Methods
- ====================================================
-
- ✓ Code Reusability
- ✓ Less Code Duplication
- ✓ Easier Maintenance
- ✓ Better Readability
- ✓ Modular Programming
- ✓ Easier Debugging
+ Output: 30 <-(store value)
 
  */
 
@@ -260,10 +144,8 @@ public class Methods {
         // Different values passed to same method
         // ==================================================
 
-        sayHello("John");
-        sayHello("Michael");
-        sayHello("Mohan");
-        sayHello("Sunil");
+        sayHello2("John");
+        sayHello2("Michael");
 
         System.out.println();
 
@@ -283,7 +165,6 @@ public class Methods {
     // ==================================================
 
     private static void sayHello() {  // private is used so other class cant get this method and static used becuz we using method without object creation
-
         System.out.println("Hello");
         System.out.println("Welcome to Skywards");
     }
@@ -293,7 +174,7 @@ public class Methods {
     // Receives name from caller
     // ==================================================
 
-    private static void sayHello(String name) {
+    private static void sayHello2(String name) {
 
         System.out.println("Hello, " + name);
         System.out.println("Welcome to Skywards");

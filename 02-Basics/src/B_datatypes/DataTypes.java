@@ -21,7 +21,7 @@ package B_datatypes;
  Categories of Data Types in Java
  ====================================================
 
- 💡 1. Primitive Data Types (8 Total)
+ 1. Primitive Data Types (8 Total)
 
  These are the most basic data types and are stored directly in memory.
 
@@ -37,7 +37,7 @@ package B_datatypes;
  boolean   true / false      boolean isActive = true;
 
 
- 💡 2. Non-Primitive Data Types
+ 2. Non-Primitive Data Types
 
  - String
  - Arrays
@@ -55,7 +55,7 @@ package B_datatypes;
 
     Type      Size      Range                                         Default Value
     -------------------------------------------------------------------------------------
-    byte      1 byte    -128 to 127                                      0
+    byte      1 byte    -128 to 127 (note)                               0
 
     short     2 bytes   -32,768 to 32,767                                0
 
@@ -79,7 +79,13 @@ package B_datatypes;
         * Add L to any whole number larger than 2.14 billion assigned to a long.
      **/
 
-    public class DataTypes {
+    /**
+     Another NOTE -
+     Java byte: Primitive type, 1 byte (8 bits), stores whole numbers -128 to 127 to save RAM and handle file/network binary data.
+     Values outside this range (like 166) fail to compile or overflow; use short or int instead.
+    **/
+
+     public class DataTypes {
 
         public static void main(String[] args) {
 
@@ -107,7 +113,7 @@ package B_datatypes;
             System.out.println(name);
 
             // Arrays (Non-Primitive Data Type)
-            float[] marks = {1, 2, 3, 4};
+            float[] marks = {1, 2, 3, 4}; // float (Primitive) / float[] (Non-Primitive / Reference)
 
             // System.out.println(marks); Gives garbage value
             System.out.println(marks[0]);

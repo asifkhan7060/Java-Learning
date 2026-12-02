@@ -71,7 +71,7 @@ package A_variables;
  - Example:
  final int MAX_SPEED = 120;
 
- 9) Valid Variable Name Examples
+ # Valid Variable Name Examples
 
  - age
  - studentCount
@@ -80,7 +80,7 @@ package A_variables;
  - gearRatio
  - MAX_SPEED
 
- 10) INVALID Variable Names
+ # INVALID Variable Names
 
  int 1fast = 50;           // Cannot start with a digit
  int student-count = 40;   // Hyphen not allowed
@@ -89,18 +89,6 @@ package A_variables;
  int @rate = 10;           // '@' is not allowed
  int class = 1;            // 'class' is a Java keyword
 
- 11) Program Output
-
- - The program prints values stored in valid variables.
- - It demonstrates proper naming conventions and case sensitivity in Java.
-
- Key Concepts Covered:
-
- - Variable Naming Rules
- - Valid and Invalid Identifiers
- - Naming Conventions
- - Constants
- - Case Sensitivity
  */
 
 

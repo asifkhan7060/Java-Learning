@@ -2,24 +2,14 @@ package C_controlflow;
 
 /**
  ====================================================
- DECISION MAKING IN JAVA
+ What is DECISION MAKING IN JAVA
  ====================================================
 
- Study : Decision Making Statements in Java
+ Decision making is an essential part of Java Control Flow that
+ allows a program to make choices and take action.
 
- 🔹 What Is Decision Making?
-
- Decision Making allows Java to choose different
- execution paths based on conditions.
-
- Instead of executing every statement sequentially,
- Java evaluates a condition and decides which block
- of code should be executed.
-
- Decision Making is one of the most important parts
- of Control Flow because it enables programs to
- make choices and take actions accordingly.
-
+ Instead of running every line in order, Java evaluates a condition to decide
+ which specific block of code should execute.
 
  ====================================================
  Why Decision Making Is Needed?
@@ -30,20 +20,16 @@ package C_controlflow;
  ✓ Login Validation
  ✓ ATM Operations
  ✓ Voting Eligibility Check
- ✓ Grade Calculation
- ✓ Online Shopping Discounts
- ✓ Banking Transactions
+ ✓ Grade Calculation etc
 
  Without decision making, every statement would
  execute regardless of the situation.
-
 
  ====================================================
  Types of Decision Making Statements
  ====================================================
 
- Java provides the following decision-making
- statements:
+ Java provides the following decision-making statements:
 
  1. if Statement
  Executes code when condition is true.
@@ -60,38 +46,18 @@ package C_controlflow;
  5. switch Statement
  Selects one option from many choices.
 
-
- ====================================================
- How Decision Making Works
- ====================================================
-
- Step 1:
- A condition is evaluated.
-
- Step 2:
- If condition is true,
- corresponding block executes.
-
- Step 3:
- If condition is false,
- another block executes
- or program continues.
-
-
  ====================================================
  Example 1 : if Statement
  ====================================================
 
  int age = 20;
 
- if(age >= 18)
- {
+ if(age >= 18){
  System.out.println("Eligible to Vote");
  }
 
  Output:
  Eligible to Vote
-
 
  ====================================================
  Example 2 : if-else Statement
@@ -99,12 +65,9 @@ package C_controlflow;
 
  int marks = 35;
 
- if(marks >= 40)
- {
+ if(marks >= 40){
  System.out.println("Pass");
- }
- else
- {
+ }else{
  System.out.println("Fail");
  }
 
@@ -118,38 +81,29 @@ package C_controlflow;
 
  int marks = 85;
 
- if(marks >= 90)
- {
+ if(marks >= 90){
  System.out.println("Grade A");
- }
- else if(marks >= 75)
- {
+ }else if(marks >= 75){
  System.out.println("Grade B");
- }
- else
- {
+ }else{
  System.out.println("Grade C");
  }
 
  Output:
  Grade B
 
-
  ====================================================
  Example 4 : Nested if
  ====================================================
 
- if(usernameCorrect)
- {
- if(passwordCorrect)
- {
- System.out.println("Login Successful");
- }
+ if(usernameCorrect){
+     if(passwordCorrect){
+     System.out.println("Login Successful");
+    }
  }
 
  Output:
  Login Successful
-
 
  ====================================================
  Example 5 : switch Statement
@@ -157,8 +111,7 @@ package C_controlflow;
 
  int day = 2;
 
- switch(day)
- {
+ switch(day){
  case 1 -> System.out.println("Monday");
  case 2 -> System.out.println("Tuesday");
  }

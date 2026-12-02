@@ -2,24 +2,13 @@ package C_controlflow;
 
 /**
  ====================================================
- LOOPS IN JAVA
+ What is LOOPS IN JAVA (Iteration Statements)
  ====================================================
 
- Study : Looping Statements in Java
+ Loops automatically run a block of code repeatedly
+ until a given condition becomes false.
 
- 🔹 What Are Loops?
-
- Loops are used to execute a block of code
- repeatedly until a specified condition becomes
- false.
-
- Instead of writing the same statements multiple
- times, a loop allows us to execute them
- automatically.
-
- Loops are also called Iteration Statements
- because they repeat a task multiple times.
-
+ This avoids writing the same statements over and over again.
 
  ====================================================
  Why Loops Are Needed?
@@ -37,7 +26,6 @@ package C_controlflow;
 
  Loops reduce code duplication and make programs
  easier to maintain.
-
 
  ====================================================
  Types of Loops in Java
@@ -57,41 +45,16 @@ package C_controlflow;
  4. Enhanced for-each Loop
  Used to traverse arrays and collections.
 
-
- ====================================================
- How Loops Work
- ====================================================
-
- Step 1:
- Loop starts.
-
- Step 2:
- Condition is checked.
-
- Step 3:
- If condition is true,
- loop body executes.
-
- Step 4:
- Condition is checked again.
-
- Step 5:
- Loop continues until condition
- becomes false.
-
-
  ====================================================
  Example 1 : for Loop
  ====================================================
 
- for(int i = 1; i <= 5; i++)
- {
+ for(int i = 1; i <= 5; i++){
  System.out.println(i);
  }
 
  Output:
  1 2 3 4 5
-
 
  ====================================================
  Example 2 : while Loop
@@ -99,8 +62,7 @@ package C_controlflow;
 
  int i = 1;
 
- while(i <= 5)
- {
+ while(i <= 5){
  System.out.println(i);
  i++;
  }
@@ -108,19 +70,16 @@ package C_controlflow;
  Output:
  1 2 3 4 5
 
-
  ====================================================
  Example 3 : do-while Loop
  ====================================================
 
  int i = 1;
 
- do
- {
+ do{
  System.out.println(i);
  i++;
- }
- while(i <= 5);
+ } while(i <= 5);
 
  Output:
  1 2 3 4 5
@@ -132,8 +91,7 @@ package C_controlflow;
 
  int[] numbers = {10, 20, 30, 40, 50};
 
- for(int number : numbers)
- {
+ for(int number : numbers){
  System.out.println(number);
  }
 
