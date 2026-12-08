@@ -90,7 +90,7 @@ package B_OOPs_Principles.A_Encapsulation;
 class CarClass {
 
     // Private variables (Data Hiding)
-    private final String brand;
+    private final String brand; // because i didn't implement setter so final is auto used
     private int speed;
     private double range;
 

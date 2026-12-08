@@ -43,24 +43,3 @@ public class ClassAndObject {
 
 
 }
-
-/**
-
- Error : java: class XYZ is public, should be declared in a file named XYZ.java
-
-public class XYZ {
-    public static void main() {
-
-        // Creating car object
-        ClassAndObject car1 = new ClassAndObject();
-
-        // Process of Instantiation
-        car1.brand = "BMW";
-        car1.colour = "Red";
-        car1.speed = 100;
-
-        car1.drive();
-    }
-}
-
- */

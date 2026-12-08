@@ -12,9 +12,9 @@ public class CarObjects {
         CarClass car1 = new CarClass();  // new CarClass() -> Process of Instantiation
 
         // CarClass -> Reference type / Class type
-        // car1 -> Reference variable
-        // new -> Object creation operator — allocates memory for a new object
-        // CarClass() -> Constructor invocation — initializes the newly created object
+        // car1 -> Reference variable (stored in stack in form of address which points the object)
+        // new -> Object creation operator — allocates Heap memory for a new object
+        // CarClass() -> Constructor invocation/Calling — initializes the newly created object
 
         // Assigning values to instance variables
         car1.brand = "BMW";   // brand = instance variable

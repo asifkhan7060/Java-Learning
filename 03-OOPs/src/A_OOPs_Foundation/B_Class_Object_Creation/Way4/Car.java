@@ -1,6 +1,6 @@
 package A_OOPs_Foundation.B_Class_Object_Creation.Way4;
 
-// Way 3 — Class + main() in Same Class (✅ Recommended for small programs)
+// Way 4 — Class + main() in Same Class (✅ Recommended for small programs)
 
 public class Car {
 

@@ -12,12 +12,12 @@ package A_OOPs_Foundation.B_Class_Object_Creation.Way1;
 // Top level Class
 public class CarClass {
 
-    // Properties or state or instance variable
+    // Properties or state or instance variable or data
     String brand;
     String colour;
     int speed;
 
-    // Behavior or instance method
+    // Behavior or instance method or methods or Actions
     public void drive(){
         System.out.println(brand+" is driving at "+speed);
     }

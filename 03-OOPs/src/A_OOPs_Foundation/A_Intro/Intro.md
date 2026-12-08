@@ -270,6 +270,8 @@ The blueprint remains the same, while each object can contain different data.
 
 An **Object is an actual instance of a class**.
 
+Instance - single, concrete copy of a class created in memory when a program runs
+
 Example:
 
 ```java
@@ -305,10 +307,7 @@ Similarly:
 ```text
 Class  → User
 
-Objects →
-John
-Sam
-Asif
+Objects → John , Sam
 ```
 
 ---
@@ -397,16 +396,10 @@ class User {
 Here:
 
 ```text
-State:
-    name
-    age
-
 Behavior:
     orderFood()
     setReminder()
 ```
-
-Methods allow objects to perform actions instead of only storing data.
 
 ---
 
@@ -490,7 +483,7 @@ The four commonly taught pillars of OOP are:
   ┌──────┼────────┬──────────┐
   │      │        │          │
 Encap-  Abstrac- Inheri-   Polymor-
-sulation  tion    tance     phism
+sulation  tion    tance      phism
 ```
 
 These concepts are fundamental to Java and will be studied in detail separately.

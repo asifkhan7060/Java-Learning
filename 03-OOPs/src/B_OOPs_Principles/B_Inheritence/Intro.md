@@ -209,7 +209,7 @@ Useful when:
 
 ---
 
-## Multiple Inheritance
+## Multiple Inheritance (not supported by java - we use Interfaces)
 
 One child class inherits from multiple parent classes.
 

@@ -19,7 +19,7 @@ class Car {
     }
 }
 
-// or - You can also have the main() in the non-public class:
+// or - You can also have the main() in the non-public class (but above approach is recommended)
 
 /**
 public class Main {
@@ -27,17 +27,24 @@ public class Main {
 
 class Car {
 
-    public static void main(String[] args) {
-        System.out.println("Printed");
-    }
+     void drive() {
+     System.out.println("BMW is driving");
+     }
+
+     public static void main(String[] args) {
+     Car car = new Car();
+     car.drive();
+     }
 }
 
  The file is: Main.java
  Compile:
- javac Main.java
+ javac Main.java (cant compile the class which is unpublic)
  This compiles both Main and Car and produces: Main.class & Car.class
 
  Run:
  java Car
  Output: Printed
+
+ NOTE - running java Main will give an error because Main has no main method
  */
