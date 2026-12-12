@@ -1,42 +1,39 @@
 package B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism;
 
-import B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism.B_ChildClass.Bike;
-import B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism.B_ChildClass.A_Car;
 import B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism.A_ParentClass.Vehicle;
+import B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism.B_ChildClass.A_Car;
+import B_OOPs_Principles.D_Polymorphism.RunTimePolymorphism.B_ChildClass.Bike;
 
 public class PolymorphismDemo {
-    static void main() {
+    public static void main(String[] args) {
 
-        // Creating Child Class Object of Car
-        A_Car c1 = new A_Car("Mercedes", 800,5);
-        c1.display(); // Method Overriding concept is used (see in car class)
-        c1.start(); //Since this method is implemented in parent class as a public we can access it through child Car Class
-        System.out.println(); // for spacing
+        // 1. Child Reference -> Child Object (A_Car)
+        A_Car c1 = new A_Car("Mercedes", 800, 5);
+        c1.display(); // Runs A_Car's overridden display() (which also calls super.display())
+        c1.start();   // Inherited from Vehicle (A_Car did not override start())
+        System.out.println();
 
+        // 2. Child Reference -> Child Object (Bike)
+        Bike b1 = new Bike("Yamaha", 120, true);
+        b1.display(); // Inherited from Vehicle (Bike did not override display())
+        b1.start();   // Runs Bike's overridden start()
+        System.out.println();
 
+        // 3. Parent Reference -> Parent Object
+        Vehicle v1 = new Vehicle("Maruti", 400);
+        v1.display(); // Runs Vehicle.display()
+        v1.start();   // Runs Vehicle.start()
+        System.out.println();
 
-        // Creating Child Class Object of Bike
-        Bike b1 = new Bike("Yamaha",120,true);
-        b1.display();
+        // 4. Runtime Polymorphism (Upcasting: Parent Reference -> Child Object)
+        // JVM decides which method runs at RUNTIME based on the actual object!
+        Vehicle v2 = new A_Car("Jaguar", 700, 6);
+        v2.display(); // Runs A_Car's overridden display()
+        v2.start();   // Runs Vehicle.start() because A_Car does not override start()
+        System.out.println();
 
-        // OverRiding Method :
-        b1.start(); //Since this method is implemented in parent class as a public we can access it through child Bike Class but here we override it
-        System.out.println(); // for spacing
-
-
-
-        // Creating Object of Vehicle (Parent Class)
-        Vehicle v1 = new Vehicle("Maruti",400);
-        v1.display();
-        v1.start();
-
-        Vehicle v2 = new A_Car("Jaguar",700,6);
-        v2.display(); // same flow like c1.display();
-        v2.start(); // Say Vehicle starting or Car starting ? Solution : Vehicle Starting Why? Because Car does not override the start() method.
-
-        Vehicle v3 = new Bike("splender",700,false);
-        v3.display(); // 1st sout -> 2nd super calling
-        v3.start(); // Say Vehicle starting or Bike starting ? Solution : Bike Starting Why? Because Bike override the start() method.
-
+        Vehicle v3 = new Bike("Splendor", 700, false);
+        v3.display(); // Runs Vehicle.display() because Bike does not override display()
+        v3.start();   // Runs Bike's overridden start()
     }
 }

@@ -56,19 +56,20 @@ public class CarClassConstructor {
     int speed;
 
     //ByDefault Constructor (seems invisible until we do manually)
-    /**
     public CarClassConstructor() {
-     This is default constructor that's exist everytime without manual writing
-     For every program execution a constructor is created and its depends on us to initialize it or not
+     // This is default constructor that's exist everytime without manual writing
+     // For every program execution a constructor is created and its depends on us to initialize it or not
+        this.colour = null;
+        this.brand = null;
+        this.speed = 0;
     }
-    */
 
     // Parameterized Constructor
     public CarClassConstructor(String colour, String brand, int speed) {
 
         System.out.println("Printed when Constructor called");
 
-        // 'this' keyword refers to the current object being created.
+        // 'this' is a reference keyword that points to the current object being created or used.
 
         this.colour = colour;
         // Left side (this.colour) -> instance variable of the current object

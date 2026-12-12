@@ -6,8 +6,8 @@ package B_OOPs_Principles.D_Polymorphism.CompileTimePolymorphism;
  Method Overloading / Compile-Time Polymorphism / static polymorphism
 
  Method overloading allows multiple methods with the same name but different parameter lists.
- Java determines which overloaded method to call at compile time based on:
 
+ Java determines which overloaded method to call at compile time based on:
  1. Number of Parameters
  add(int a)
  add(int a, int b)

@@ -39,7 +39,7 @@ public class InterfaceDemo {
 
         // possible (This is called Upcasting)
         CarControls s2 = new SportsCar();
-        s2.accelerate();
+        s2.accelerate(); // Calling default method
 
     }
 }

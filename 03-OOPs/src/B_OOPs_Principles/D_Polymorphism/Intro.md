@@ -192,70 +192,6 @@ add(double, int)
 
 ---
 
-# How Does Java Select an Overloaded Method?
-
-The compiler checks the arguments used in the method call and finds the matching method.
-
-### Number of Parameters
-
-```java
-calc.add(10, 20);
-```
-
-Matches:
-
-```java
-add(int, int)
-```
-
-```java
-calc.add(10, 20, 30);
-```
-
-Matches:
-
-```java
-add(int, int, int)
-```
-
-### Data Types of Parameters
-
-```java
-calc.add(10.5, 20.5);
-```
-
-Matches:
-
-```java
-add(double, double)
-```
-
-### Order of Parameter Data Types
-
-```java
-calc.add(10, 20.5);
-```
-
-Matches:
-
-```java
-add(int, double)
-```
-
-While:
-
-```java
-calc.add(10.5, 20);
-```
-
-matches:
-
-```java
-add(double, int)
-```
-
----
-
 # Compile-Time Resolution
 
 ```text
@@ -468,34 +404,6 @@ public void display() {
 
 ---
 
-# Parent References and Child Objects
-
-A Parent class reference can refer to a Child class object.
-
-```java
-Vehicle v = new Bike("Splender", 700, false);
-```
-
-Here:
-
-```text
-Reference Type → Vehicle
-Actual Object  → Bike
-```
-
-This is called **Upcasting**.
-
-The parent reference can also be reused with another child object:
-
-```java
-Vehicle vehicle;
-
-vehicle = new Car("Jaguar", 700, 6);
-vehicle = new Bike("Splender", 700, false);
-```
-
----
-
 # How Runtime Polymorphism Works
 
 Consider:
@@ -539,41 +447,6 @@ This is **Run-Time Polymorphism**.
 
 ---
 
-# What If the Child Does Not Override the Method?
-
-Consider:
-
-```java
-Vehicle v = new Car("Jaguar", 700, 6);
-v.start();
-```
-
-Suppose `Car` does not override `start()`.
-
-Then the inherited parent implementation is used:
-
-```java
-Vehicle.start()
-```
-
-So:
-
-```text
-Car Object
-   │
-   ▼
-Does Car override start()?
-   │
-   └── No
-         │
-         ▼
-   Vehicle.start()
-```
-
-The important idea is that the overridden method is selected according to the actual object, while a child that does not override the method uses the inherited implementation.
-
----
-
 # Runtime Method Resolution
 
 ```text
@@ -588,7 +461,7 @@ Reference Type = Vehicle
 Actual Object = Bike
         │
         ▼
-Does Bike override start()?
+Does Bike override start()? 
         │
        Yes
         │

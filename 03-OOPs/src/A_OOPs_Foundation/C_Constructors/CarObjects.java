@@ -1,22 +1,5 @@
 package A_OOPs_Foundation.C_Constructors;
 
-/**
- NOTE :-
- Without a Constructor, instance variables must be initialized manually after object creation.
-
- CarClassConstructor car1 = new CarClassConstructor(); (default constructor is in use)
-
- If values are not assigned, Java uses default values:
- String -> null
- int    -> 0
-
- Therefore, for :
- car1.drive();
-
- Output:
- null is driving at 0
- */
-
 public class CarObjects {
     public static void main() {
 

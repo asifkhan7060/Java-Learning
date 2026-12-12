@@ -8,9 +8,9 @@ package A_OOPs_Foundation.D_Record;
  🔹 What is a Record?
 
   A Record is a special type of class introduced in modern Java to store data with less code.
-  It is mainly used when an object only needs to hold data and does not require many methods.
+  When - It is mainly used when an object only needs to hold data and does not require many methods.
 
- 🔹 Problem with Normal Class
+ 🔹 Problem with Normal Class or Why Record is introduced
 
  For a simple Bike class, we usually need:
  * • Properties
