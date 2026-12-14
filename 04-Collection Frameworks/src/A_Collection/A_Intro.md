@@ -2,61 +2,39 @@
 
 ## What is a Collection?
 
-In Java, **`Collection` is an interface that represents a group of objects and provides common operations to work with those objects.**
+In Java, **`Collection` is an interface that represents a group of objects as a single unit and provides common operations to work with them.**
 
-For example:
+### Example
 
-```java
-Collection<String> fruits = new ArrayList<>();
-
-fruits.add("Apple");
-fruits.add("Banana");
-fruits.add("Mango");
-```
-
-Here:
-
-```text
-Collection<String> 
-    represents
-        ↓
-Group of String objects
-        ↓
-    "Apple"
-    "Banana"
-    "Mango"
-```
-
-We can use common collection operations such as:
+**Without a Collection (Separate Objects):**
 
 ```java
-fruits.add("Orange");
-fruits.remove("Banana");
-fruits.contains("Mango");
-fruits.size();
+String s1 = "Aarav"; // Object 1
+String s2 = "Priya"; // Object 2
+String s3 = "Rohan"; // Object 3
 ```
 
-### What is an Object?
-
-An **object** is an instance of a class.
-
-For example:
+**With a Collection (Group of Objects):**
 
 ```java
-String name = "Asif";
+Collection<String> students = new ArrayList<>();
+
+students.add("Aarav");
+students.add("Priya");
+students.add("Rohan");
 ```
 
-`String` is a class, and `"Asif"` is a `String` object.
+Now, we can manage all these objects together using common methods such as `add()`, `remove()`, `contains()` and `size()`.
 
-Similarly:
+Similarly, a collection can hold custom objects:
 
 ```java
 Collection<Student> students = new ArrayList<>();
 ```
 
-means the collection can hold multiple `Student` objects.
+This collection can hold multiple `Student` objects.
 
-> **Key Point:** `Collection` is a Java interface used to represent and work with a group of objects. Concrete Classes such as `ArrayList`, `HashSet`, and `LinkedList` provide the actual implementations.
+> **Note:** `Collection` defines the common operations, while concrete classes such as `ArrayList`, `LinkedList` and `HashSet` provide their actual implementations.
 
 ---
 
@@ -79,7 +57,7 @@ Each type is designed for a different way of organizing data.
 
 ---
 
-# Generics in Collections
+# Generics in Collection
 
 **Generics** specify the type of objects that a collection is intended to store.
 
@@ -126,7 +104,7 @@ Different object types can be stored, but type safety is reduced.
 For example:
 
 ```java
-String name = (String) names.get(1);
+String store = names.get(1);
 ```
 
 The actual object is an `Integer`, not a `String`, so the error occurs **at runtime**:
@@ -147,7 +125,9 @@ List<String> names = new ArrayList<>();
 
 ---
 
-# What About Primitive Types?
+# Why does a Collection store Objects? What happens with primitive datatypes
+
+Java Collections only store objects because Java Generics only work with objects, not primitive data types.
 
 Collections do not use primitive types directly.
 
@@ -201,21 +181,19 @@ Autoboxing
 Integer object
 ```
 
-So you can think of it as:
-
-```java
-numbers.add(Integer.valueOf(10));
-```
+### Note-
+- **Non-primitive types** such as `String`, arrays and custom classes refer to objects.
+- **Primitive types** such as `int`, `double` and `char` hold raw values, not objects.
 
 ---
 
-# Why Do We Need Collections?
+# Why Do We Need Collection?
 
 Java already provides **arrays** for storing multiple values.
 
 However, arrays have a **fixed size** and provide only basic support for managing their elements.
 
-Collections provide ready-made data structures and operations that make working with groups of data more flexible.
+Collection provide ready-made data structures and operations that make working with groups of data more flexible.
 
 Common operations include:
 
@@ -248,21 +226,21 @@ This is especially useful when the amount of data or the way it needs to be mana
 
 #  Collection vs Collections
 
-| `Collection`                                                 | `Collections`                                            |
-| ------------------------------------------------------------ |----------------------------------------------------------|
-| **Interface**                                                | **Utility class**                                        |
-| Represents a **group of objects**                            | Provides **utility operations** on collections(List, Set, etc)         |
-| Defines common operations like `add()`, `remove()`, `size()` | Provides methods like `sort()`, `reverse()`, `shuffle()` |
-| Part of the **collection hierarchy**                         | Not part of the collection hierarchy                     |
-| Parent of `List`, `Set`, and `Queue`                         | Contains **static methods**                              |
-| Example: `Collection<String> c`                              | Example: `Collections.sort(list)`                        |
+| `Collection`                                                 | `Collections`                                                  |
+| ------------------------------------------------------------ |----------------------------------------------------------------|
+| **Interface**                                                | **Utility class**                                              |
+| Represents a **group of objects**                            | Provides **utility operations** for collection(List, Set, etc) |
+| Defines common operations like `add()`, `remove()`, `size()` | Provides methods like `sort()`, `reverse()`, `shuffle()`       |
+| Part of the **collection hierarchy**                         | Not part of the collection hierarchy                           |
+| Parent of `List`, `Set`, and `Queue`                         | Contains **static methods**                                    |
+| Example: `Collection<String> c`                              | Example: `Collections.sort(list)`                              |
 
 ---
 
 # Java Collection Framework Hierarchy
 
 ![Hierarchy.png](Hierarchy.png)
-> **Note:** Java 21 introduced `SequencedCollection`, but there is **no `SequencedList` interface**. `List` extends `SequencedCollection` directly because Lists were already ordered collections. `SequencedSet` and `SequencedMap` were introduced to provide sequencing for Sets and Maps.
+> **Note:** Java 21 introduced `SequencedCollection`, but there are **no&#x20;**`SequencedList`**&#x20;or&#x20;**`SequencedQueue`**&#x20;interfaces**. `List` extends `SequencedCollection` directly because Lists were already ordered collections, while `Queue` does not because not all queues have a defined order (ex-Priority Queue). The `SequencedSet` and `SequencedMap` provide sequencing for Sets and Maps.
 
 ---
 
