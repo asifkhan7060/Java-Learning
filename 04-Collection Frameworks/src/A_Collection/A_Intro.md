@@ -299,31 +299,13 @@ public interface List<E> extends SequencedCollection<E> {
 public class ArrayList<E>
         extends AbstractList<E>
         implements List<E>, RandomAccess, Cloneable, Serializable
-
-public abstract class AbstractList<E>
-        extends AbstractCollection<E>
-        implements List<E>
-
-public abstract class AbstractCollection<E>
-        implements Collection<E>
 ```
 Marker Interfaces - RandomAccess, Cloneable, Serializable  (see Marker-Interfaces.md)
 
 ```java
 public class LinkedList<E>
         extends AbstractSequentialList<E>
-        implements List<E>, Deque<E>,
-        Cloneable, Serializable
-
-public abstract class AbstractSequentialList<E>
-        extends AbstractList<E>
-
-public abstract class AbstractList<E>
-        extends AbstractCollection<E>
-        implements List<E>
-
-public abstract class AbstractCollection<E>
-        implements Collection<E>
+        implements List<E>, Deque<E>, Cloneable, Serializable
 ```
 
 ```java
@@ -346,27 +328,6 @@ public class Stack<E>
 public interface Set<E> extends Collection<E> {
 }
 ```
-```java
-NOTE : 
-List
-→ Ordered collection
-→ Java 21: extends SequencedCollection for common first/last/reversed operations.
-
-Set
-→ Unique elements
-→ Order is not required
-→ Therefore extends Collection.
-
-SequencedSet
-→ Adds sequencing operations like getFirst(), getLast(), addFirst(), addLast(), reversed().
-
-HashSet
-→ Unique + no guaranteed order.
-
-LinkedHashSet
-→ Unique + insertion order
-→ Hence Implements SequencedSet to get those methods 
-```
 
 ```java
 public interface SortedSet<E>
@@ -384,13 +345,6 @@ public interface NavigableSet<E>
 public class HashSet<E>
         extends AbstractSet<E>
         implements Set<E>, Cloneable, Serializable
-
-public abstract class AbstractSet<E>
-        extends AbstractCollection<E>
-        implements Set<E>
-
-public abstract class AbstractCollection<E>
-        implements Collection<E>
 ```
 
 ```java
@@ -612,12 +566,6 @@ public interface SequencedCollection<E>
 ```java
 public interface SequencedSet<E>
         extends Set<E>, SequencedCollection<E> {
-}
-```
-
-```java
-public interface SequencedQueue<E>
-        extends Queue<E>, SequencedCollection<E> {
 }
 ```
 

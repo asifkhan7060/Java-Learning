@@ -23,8 +23,18 @@ public class Implementation {
         nums              -> Reference Variable
         new               -> Object Creation Keyword
         ArrayList         -> Concrete / Implementation Class
-        ()                -> Constructor Call
+        <>()              -> Diamond operator for type safety - <>  & Constructor Call - ()
 
+       // About <>
+
+         The Diamond Operator (<>), introduced in Java 7, allows the compiler to automatically
+         infer the generic type from the reference type, avoiding repetition and maintaining type safety.
+
+         Omitting <> makes the object creation use a raw type.
+
+         List<String> names = new ArrayList<String>(); // Explicit type (not preferred - Used in older versions)
+         List<String> names = new ArrayList<>();       // Inferred type (automatically defines generic internally)
+         List<String> names = new ArrayList();         // Raw type (unchecked warning)
 
          // Methods of Collection
 
@@ -51,6 +61,7 @@ public class Implementation {
         nums.add(10);
         nums.add(20);
         nums.add(30);
+        nums.add(30);
         nums.add(40);
 
         System.out.println("nums : " + nums);
@@ -59,6 +70,7 @@ public class Implementation {
         Collection<Integer> other = new ArrayList<>();
 
         other.add(50);
+        other.add(60);
         other.add(60);
         other.add(10); // since 10 exist already in nums then also it gets added
 
@@ -78,8 +90,8 @@ public class Implementation {
         System.out.println("nums : "+nums);
 
         // remove() - Removes a specific element
-        nums.remove(20);
-        // nums.remove(100); not exist no error nothing happens
+        nums.remove(10); // removes the start 10
+        // nums.remove(100); not exist - no error nothing happens
 
         System.out.println("After remove(20) : " + nums);
 
@@ -91,7 +103,7 @@ public class Implementation {
 
         System.out.println("removeList : "+removeList);
 
-        nums.removeAll(removeList); // removeList elements exist in nums get removed
+        nums.removeAll(removeList); // removeList elements exist in nums get removed (duplicates also removed)
 
         System.out.println("After removeAll() : " + nums);
 
@@ -105,7 +117,12 @@ public class Implementation {
 
         nums.retainAll(keepList);
 
-        System.out.println("After retainAll() : " + nums);
+        System.out.println("After retainAll() : " + nums); // nums contain two 60 so both will retain
+
+        // removeIf() - Removes all elements satisfying a condition
+        nums.removeIf(n -> n > 50);
+
+        System.out.println("After removeIf() : " + nums);
 
         System.out.println();
 
@@ -122,7 +139,7 @@ public class Implementation {
 
         // containsAll() - Checks whether all elements of another collection exist
         System.out.println("keepList : "+keepList);
-        System.out.println("Contains All ? " + nums.containsAll(keepList));
+        System.out.println("Contains All ? " + nums.containsAll(keepList)); // we have 10 but not 60
 
         System.out.println();
 
@@ -162,6 +179,9 @@ public class Implementation {
         // Restore data for remaining examples
         nums.addAll(backup);
 
+        nums.add(80);
+        nums.add(90);
+
 
         // =====================================================
         // Convert
@@ -178,8 +198,6 @@ public class Implementation {
             System.out.println(obj);
         }
 
-        System.out.println();
-
         // toArray(T[] a) - Converts Collection into Typed Array
         Integer[] typedArray = nums.toArray(new Integer[0]); // 0 - "I'm giving Java an empty Integer array. You create a new array of the required size if needed"
 
@@ -194,9 +212,10 @@ public class Implementation {
         System.out.println("Typed Array");
 
         for (Integer value : typedArray) {
-            System.out.println(value);
+            System.out.print(value + " ");
         }
 
+        System.out.println();
         System.out.println();
 
 
@@ -232,7 +251,7 @@ public class Implementation {
         System.out.println("compareList1 hashCode : " + compareList1.hashCode()); // same as compareList
 
 
-        // Other methods (stream, parallel stream, remove if)
+        // Other methods (stream & parallel stream)
 
         // stream()
         // Creates a sequential stream from the collection.
@@ -241,7 +260,7 @@ public class Implementation {
 
         System.out.println("\nUsing stream()");
 
-        nums.stream().forEach(System.out::println);  // Method Reference and Lambda topic we - will study in detail ahead
+        nums.stream().forEach(System.out::println);  // Method Reference and Lambda topic we will study in detail ahead
 
         // parallelStream()
         // Creates a parallel stream.
@@ -252,24 +271,6 @@ public class Implementation {
         nums.parallelStream().forEach(System.out::println); // Method Reference and Lambda topic we - will study in detail ahead
 
         System.out.println();
-
-        // removeIf() - Removes elements that satisfy the given condition (Java 8+)
-        System.out.println("Values in nums: "+nums);
-        nums.clear();
-        nums.addAll(Arrays.asList(2,3,4,5,6,9)); // Adding new list via array
-
-        System.out.println("Before removeIf() : " + nums);
-
-        // Remove all even numbers
-        nums.removeIf(num -> num % 2 == 0);
-
-        System.out.println("After removeIf() (Removed Even Numbers) : " + nums);
-
-        // Restore the collection for the remaining examples
-        nums.clear();
-        nums.addAll(Arrays.asList(10, 60));
-        System.out.println();
-
 
 
         // =====================================================
@@ -297,12 +298,12 @@ public class Implementation {
             │
             │ Provides Methods
             │
-            │── forEach()
+            │── forEach() - modern implementation
             │
             │
             ├── iterator() ─── returns ──► Iterator (Interface) Ex: Iterator<Integer> it = nums.iterator();
             │                                │
-            │                                └── ListIterator (Interface)
+            │                                └── ListIterator (Interface) Ex: ListIterator<Integer> lit = nums.listIterator();
             │
             └── spliterator() ─► returns ─► Spliterator (Interface)  Ex: Spliterator<Integer> sp = num.spliterator();
          */
@@ -410,7 +411,7 @@ public class Implementation {
         Collection<Integer> list = new ArrayList<>();
 
         Java allows only Collection methods such as:
-        add(), remove(), contains(), size(), iterator(), clear() (Since here iterator() is present hence in above iterator we can use it directly via collection )
+        add(), remove(), contains(), size(), iterator(), spliterator(), clear() (Since here iterator() & spliterator() is present hence in above iterator we can use it directly via collection )
 
         But listIterator() is not available because the reference type is Collection. Therefore, for ListIterator examples we use:
         List<Integer> list = new ArrayList<>(); or ArrayList<Integer> list = new ArrayList<>();
