@@ -15,8 +15,6 @@
 - Supports **index-based access** (`0`-based)
 
 ```java
-import java.util.SequencedCollection;
-
 public interface List<E> extends SequencedCollection<E>
 ```
 
@@ -60,10 +58,15 @@ List<Integer> list3 = new Stack<>();
 |---------|:-------------:|:--------------:|:----------:|:---------:|
 | Internal Structure | Dynamic Array | Doubly Linked List | Dynamic Array | Dynamic Array |
 | `get(index)` | **O(1)** | O(n) | **O(1)** | **O(1)** |
+| `set(index)` | **O(1)** | O(n) | **O(1)** | **O(1)** |
+| `add(first)` | O(n) | **O(1)** | O(n) | O(n) |
 | `add(end)` | **O(1)*** | **O(1)** | **O(1)*** | **O(1)*** |
 | `add(index)` | O(n) | O(n)† | O(n) | O(n) |
+| `remove(first)` | O(n) | **O(1)** | O(n) | O(n) |
+| `remove(end)` | **O(1)** | **O(1)** | **O(1)** | **O(1)** |
 | `remove(index)` | O(n) | O(n)† | O(n) | O(n) |
-| Insert/Delete at Known Node | ❌ | ✅ O(1) | ❌ | ✅ at top |
+| `contains(obj)` | O(n) | O(n) | O(n) | O(n) |
+| `size()` / `isEmpty()` | **O(1)** | **O(1)** | **O(1)** | **O(1)** |
 | Memory | Low | High | Low | Low |
 | Thread-Safe | ❌ | ❌ | ✅ | ✅ |
 | Allows Duplicates | ✅ | ✅ | ✅ | ✅ |
@@ -170,24 +173,27 @@ NOTE : All the methods from Collection,List and Sequenced Collection can now use
 - Implements `Cloneable`
 - Implements `Serializable`
 
-### Internal Structure
+## Internal Structure - Contiguous Backing Array
+
+An `ArrayList` internally uses an array (`Object[]`) to store references to its elements. This underlying array is called a **backing array**.
+
+**Contiguous** means that the array slots are arranged consecutively in memory, one after another.
 
 ```text
-+----+----+----+----+----+
-| 10 | 20 | 30 | 40 | 50 |
-+----+----+----+----+----+
+Index:         0       1       2       3       4
+           +-------+-------+-------+-------+-------+
+Object[]   | Ref 1 | Ref 2 | Ref 3 | Ref 4 | Ref 5 |
+           +-------+-------+-------+-------+-------+
+               ↓       ↓       ↓       ↓       ↓
+              10      20      30      40      50
 ```
 
-Elements are stored in a contiguous backing array.
+- The backing array stores **object references**, not the actual objects.
+- The reference slots are contiguous, but the actual objects may be located anywhere in Heap memory.
+- This structure allows direct index-based access using `get(index)` in **O(1) time**.
+- When the backing array becomes full, a larger array is created and the existing references are copied into it.
 
-### Performance
-
-| Operation | Typical Complexity |
-|-----------|--------------------|
-| `get(index)` | **O(1)** |
-| `add(end)` | **O(1) amortized** |
-| `add(index)` | O(n) |
-| `remove(index)` | O(n) |
+> **Key Point:** Contiguous means consecutive memory locations, whereas backing array means the internal array used by `ArrayList` to store element references.
 
 Middle insertion/removal is slower because elements may need to be shifted.
 
@@ -206,11 +212,9 @@ Example:
 ```java
 ArrayList<Integer> list1 = new ArrayList<>();
 
-ArrayList<Integer> list2 =
-        new ArrayList<>(100);
+ArrayList<Integer> list2 = new ArrayList<>(100);
 
-ArrayList<Integer> list3 =
-        new ArrayList<>(otherCollection);
+ArrayList<Integer> list3 = new ArrayList<>(otherCollection);
 ```
 
 ---
@@ -269,8 +273,7 @@ list.trimToSize();
 Creates a **shallow copy**.
 
 ```java
-ArrayList<String> copy =
-        (ArrayList<String>) list.clone();
+ArrayList<String> copy = (ArrayList<String>) list.clone();
 ```
 
 ```text
@@ -373,31 +376,7 @@ Head
 ```
 
 - `Head` points to the first node.
-- `Tail` points to the last node.
-
----
-
-## LinkedList Performance
-
-| Operation | Complexity |
-|-----------|------------|
-| `get(index)` | O(n) |
-| `addFirst()` | **O(1)** |
-| `addLast()` | **O(1)** |
-| `removeFirst()` | **O(1)** |
-| `removeLast()` | **O(1)** |
-| `add(index)` | O(n) overall |
-| `remove(index)` | O(n) overall |
-| `contains()` | O(n) |
-
-For indexed insertion/removal:
-
-```text
-Find position → O(n)
-Actual node change → O(1)
-
-Overall → O(n)
-```
+- `Tail` points to the last node.``
 
 ---
 
@@ -420,8 +399,7 @@ Unlike `ArrayList`, `LinkedList` has **no capacity concept**, so it does not hav
 `clone()` creates a **shallow copy**:
 
 ```java
-LinkedList<String> copy =
-        (LinkedList<String>) list.clone();
+LinkedList<String> copy = (LinkedList<String>) list.clone();
 ```
 
 The new List contains the same element references.
