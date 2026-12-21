@@ -106,7 +106,7 @@ public class Implementation {
 
 
         // =====================================================
-        // ArrayList Specific Methods (1)
+        // LinkedList Specific Methods (1)
         // =====================================================
 
         // =====================================================
@@ -123,6 +123,9 @@ public class Implementation {
 
         @SuppressWarnings("unchecked")
         ArrayList<String> copy = (ArrayList<String>) Og.clone();
+
+        // Why clone need to do typecast here ?
+        // Reason - Because the clone() method of ArrayList has a return type of Object, not ArrayList<String>.
 
         System.out.println("Original List : " + Og); // [Java, Python, C++]
         System.out.println("Cloned List   : " + copy); // [Java, Python, C++]

@@ -254,6 +254,9 @@ public class Implementation {
         @SuppressWarnings("unchecked")
         ArrayList<String> copy = (ArrayList<String>) original.clone();
 
+        // Why clone need to do typecast here ?
+        // Reason - Because the clone() method of ArrayList has a return type of Object, not ArrayList<String>.
+
         System.out.println("Original List : " + original); // [Java, Python, C++]
         System.out.println("Cloned List   : " + copy); // [Java, Python, C++]
 
