@@ -145,9 +145,9 @@ public class Implementation {
         // Working with Custom Class
         // ---------------------------------------------------------
 
-        TreeSet<Car> cars = new TreeSet<>(Comparator.comparingInt(car -> car.speed));
+        TreeSet<Car> cars = new TreeSet<>(Comparator.comparing(car -> car.speed)); // compulsory need comparator
 
-        cars.add(new Car("BMW",900));
+        cars.add(new Car("BMW",900)); // if comparator not provided then it Throws ClassCastException
         cars.add(new Car("Toyota",500));
         cars.add(new Car("Audi",700));
 
@@ -200,23 +200,6 @@ public class Implementation {
          * Removes duplicates and sorts automatically.
          */
 
-
-        // ---------------------------------------------------------
-        // TreeSet(Comparator)
-        // ---------------------------------------------------------
-
-        TreeSet<Integer> set3 = new TreeSet<>(Comparator.reverseOrder()); // Uses custom sorting
-
-        set3.add(10);
-        set3.add(20);
-        set3.add(30);
-        set3.add(40);
-
-        System.out.println("\nTreeSet(Comparator)");
-
-        System.out.println(set3);
-
-
         // ---------------------------------------------------------
         // TreeSet(SortedSet)
         // ---------------------------------------------------------
@@ -232,6 +215,22 @@ public class Implementation {
         System.out.println("\nTreeSet(SortedSet)");
 
         System.out.println(set4);
+
+
+        // ---------------------------------------------------------
+        // TreeSet(Comparator)
+        // ---------------------------------------------------------
+
+        TreeSet<Integer> set3 = new TreeSet<>(Comparator.reverseOrder()); // Uses custom sorting
+
+        set3.add(10);
+        set3.add(20);
+        set3.add(30);
+        set3.add(40);
+
+        System.out.println("\nTreeSet(Comparator)");
+
+        System.out.println(set3);
 
 
         /*
@@ -382,9 +381,9 @@ public class Implementation {
 
         System.out.println("Before : " + pollFirstDemo);
 
-        System.out.println("Removed : " + pollFirstDemo.pollFirst());
+        System.out.println("Removed : " + pollFirstDemo.pollFirst()); // Removes and returns first element
 
-        System.out.println("After : " + pollFirstDemo); // Removes and returns first element
+        System.out.println("After : " + pollFirstDemo);
 
         // ---------------------------------------------------------
         // pollLast()

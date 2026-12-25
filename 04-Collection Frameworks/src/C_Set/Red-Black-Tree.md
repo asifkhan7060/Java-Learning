@@ -1,6 +1,6 @@
 # Red-Black Tree
 
-## 1. Why do we need a Red-Black Tree?
+## Why do we need a Red-Black Tree?
 
 A normal **Binary Search Tree (BST)** follows:
 
@@ -53,7 +53,7 @@ So we need a BST that can **automatically maintain balance**.
 
 ---
 
-# 2. What is a Red-Black Tree?
+# What is a Red-Black Tree?
 
 A **Red-Black Tree is a self-balancing Binary Search Tree in which every node has an additional color: Red or Black.**
 
@@ -78,7 +78,7 @@ TreeMap
 
 ---
 
-# 3. Basic Structure
+# Basic Structure
 
 Each node conceptually contains:
 
@@ -111,7 +111,7 @@ The important additional information compared with a normal BST is the **color**
 
 ---
 
-# 4. The 5 Important Rules
+# The 5 Important Rules
 
 A valid Red-Black Tree follows these rules.
 
@@ -190,7 +190,7 @@ Every path from the root to a NIL leaf contains the same number of black nodes.
 
 ---
 
-# 5. Why These Rules Keep It Balanced
+# Why These Rules Keep It Balanced
 
 The important rules are:
 
@@ -210,7 +210,7 @@ It is only balanced enough to guarantee logarithmic height.
 
 ---
 
-# 6. Red-Black Tree vs Perfectly Balanced Tree
+# Red-Black Tree is Perfectly Balanced Tree?
 
 The tree does **not** need to have exactly equal branch lengths.
 
@@ -236,7 +236,7 @@ Perfectly balanced tree
 
 ---
 
-# 7. Height of a Red-Black Tree
+# Height of a Red-Black Tree
 
 For `n` nodes:
 
@@ -260,7 +260,7 @@ The balancing operations also remain within logarithmic time.
 
 ---
 
-# 8. How Does It Stay Balanced?
+# How Does It Stay Balanced?
 
 When a node is inserted or deleted, the tree may temporarily violate one or more Red-Black rules.
 
@@ -281,7 +281,7 @@ Red-Black properties restored
 
 ---
 
-# 9. Recoloring
+# Recoloring
 
 Recoloring means changing the color of nodes.
 
@@ -319,7 +319,7 @@ Recoloring
 
 ---
 
-# 10. What is Rotation?
+# What is Rotation?
 
 A rotation changes the **shape of the tree** while preserving the Binary Search Tree ordering.
 
@@ -332,7 +332,7 @@ Right Rotation
 
 ---
 
-# 11. Right Rotation
+# Right Rotation
 
 Before:
 
@@ -367,7 +367,7 @@ Right Rotation
 
 ---
 
-# 12. Left Rotation
+# Left Rotation
 
 Before:
 

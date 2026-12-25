@@ -79,13 +79,13 @@ public class Implementation {
         // Working with Custom Class
         // ---------------------------------------------------------
 
-        // Since equals() and hashCode() are NOT overridden in class, HashSet treats every Car object as different.
+        // Since equals() and hashCode() are NOT overridden in class (commited), HashSet treats every Car object as different.
 
         HashSet<Car> cars = new HashSet<>();
 
         cars.add(new Car("BMW", 900));
         cars.add(new Car("Toyota", 500));
-        cars.add(new Car("BMW", 900));    // Looks same values like above but It is Different Object so both gets printed
+        cars.add(new Car("BMW", 900));    // Looks same values like above, but It is Different Object so both gets printed
 
         System.out.println("\nCustom Class");
 
@@ -254,7 +254,7 @@ public class Implementation {
                     Methods Not Covered Yet - Java 19+
         ==========================================================
 
-        HashSet.newHashSet(int expectedSize)
+        HashSet.newHashSet(int expectedSize) // low priority for interviews.
 
         Ex:
         HashSet<Integer> set = HashSet.newHashSet(100);
@@ -285,10 +285,8 @@ class Car {
     int speed;
 
     Car(String brand, int speed) {
-
         this.brand = brand;
         this.speed = speed;
-
     }
 
     @Override
@@ -300,5 +298,19 @@ class Car {
                 '}';
 
     }
+
+    // Right click and generated (if uncomment then we get Objects containing unique string values)
+
+//    @Override
+//    public boolean equals(Object o) {
+//        if (o == null || getClass() != o.getClass()) return false;
+//        Car car = (Car) o;
+//        return speed == car.speed && Objects.equals(brand, car.brand);
+//    }
+//
+//    @Override
+//    public int hashCode() {
+//        return Objects.hash(brand, speed);
+//    }
 
 }

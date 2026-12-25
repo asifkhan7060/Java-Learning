@@ -86,7 +86,7 @@ public class Implementation {
                     Methods Not Covered Yet - Java 19+
         ==========================================================
 
-        LinkedHashSet.newLinkedHashSet(int expectedSize)
+        LinkedHashSet.newLinkedHashSet(int expectedSize) // low priority for interviews.
 
         Ex:
         LinkedHashSet<Integer> set = LinkedHashSet.newLinkedHashSet(100);
@@ -97,8 +97,7 @@ public class Implementation {
         (100)               → expected number of elements
         */
 
-        System.out.println(
-                "\nLinkedHashSet Implementation Completed.");
+        System.out.println("\nLinkedHashSet Implementation Completed.");
 
     }
 

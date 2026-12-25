@@ -1,6 +1,6 @@
 # HashSet Internal Working
 
-## 1. The Problem
+## The Problem
 
 Suppose we want to store many elements:
 
@@ -56,20 +56,11 @@ So we need a better way to quickly determine:
 
 ---
 
-# 2. The Solution — Hash Table
+# The Solution — Hash Table
 
 HashSet uses a **hash table** internally.
 
 Instead of simply storing elements one after another, Java uses a **bucket array**.
-
-Think of it like this:
-
-```text
-                 HashSet
-                    │
-                    ▼
-              Bucket Array
-```
 
 Each bucket can contain zero or more elements.
 
@@ -90,7 +81,7 @@ The bucket number is determined using the element's hash information.
 
 ---
 
-# 3. First Insertion — Empty Bucket
+# First Insertion — Empty Bucket
 
 Suppose we add:
 
@@ -133,7 +124,7 @@ Store "Mumbai"
 
 ---
 
-# 4. Second Element — Another Empty Bucket
+# Second Element — Another Empty Bucket
 
 Now add:
 
@@ -164,7 +155,7 @@ No collision has happened.
 
 ---
 
-# 5. The Important Problem — Collision
+# The Important Problem — Collision
 
 Now suppose:
 
@@ -199,7 +190,7 @@ So Java needs another check.
 
 ---
 
-# 6. `equals()` Solves the Collision Decision
+# `equals()` Solves the Collision Decision
 
 When multiple elements are in the same bucket, Java uses `equals()` to determine whether the new element is actually equal to an existing element.
 
@@ -254,7 +245,7 @@ Both elements can be stored
 
 ---
 
-# 7. Duplicate Scenario
+# Duplicate Scenario
 
 Now suppose we add `"Mumbai"` again:
 
@@ -315,7 +306,7 @@ add() returns false
 
 ---
 
-# 8. Multiple Collisions in One Bucket
+# Multiple Collisions in One Bucket
 
 Suppose `"Nagpur"` and `"Bhopal"` also map to Bucket 3.
 
@@ -366,7 +357,7 @@ An equal element is found, so the new `"Nagpur"` is rejected.
 
 ---
 
-# 9. Same Hash Code Does Not Always Mean Same Object
+# Same Hash Code Does Not Always Mean Same Object
 
 Two different objects can produce the same hash value.
 
@@ -410,35 +401,7 @@ The final duplicate decision depends on `equals()`.
 
 ---
 
-# 10. Different Hash Values
-
-If two elements lead to different buckets:
-
-```text
-"Mumbai" → Bucket 3
-"Delhi"  → Bucket 6
-```
-
-there is no collision between them.
-
-### Bucket Table
-
-| Bucket | Stored Elements |
-|---:|---|
-| 0 | — |
-| 1 | — |
-| 2 | — |
-| **3** | **Mumbai** |
-| 4 | — |
-| 5 | — |
-| **6** | **Delhi** |
-| 7 | — |
-
-This is the simplest case.
-
----
-
-# 11. When a Bucket Becomes Heavily Crowded
+# When a Bucket Becomes Heavily Crowded
 
 Normally, a bucket can contain a chain of entries.
 
@@ -488,26 +451,7 @@ The purpose is to improve lookup performance in heavily-collided buckets.
 
 ---
 
-# 12. Complete Bucket Table Example
-
-After several insertions, our simplified HashSet could look like this:
-
-| Bucket | Contents | What Happened |
-|---:|---|---|
-| 0 | — | Empty |
-| 1 | — | Empty |
-| 2 | — | Empty |
-| **3** | **Mumbai → Pune → Nagpur → Bhopal** | Multiple collisions |
-| 4 | — | Empty |
-| 5 | — | Empty |
-| **6** | **Delhi** | Normal insertion |
-| 7 | — | Empty |
-
-Notice that **bucket 3 contains different elements** even though they mapped to the same bucket.
-
----
-
-# 13. Complete Decision Process
+# Complete Decision Process
 
 Now the entire process makes sense:
 

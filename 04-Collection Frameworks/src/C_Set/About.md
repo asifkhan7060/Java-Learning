@@ -16,9 +16,8 @@ public interface Set<E> extends Collection<E>
 
 ```text
 Iterable → Collection → Set
-                           ├── HashSet
-                           ├── LinkedHashSet
-                           └── TreeSet
+                           ├── HashSet -> LinkedHashSet
+                           └── SortedSet -> NavigableSet -> TreeSet
 ```
 
 ### Why Do We Need Set?
@@ -162,16 +161,6 @@ Original HashSet       Clone HashSet
 
 The two sets are separate collection objects, but the stored object references are shared.
 
-### HashSet Performance
-
-| Operation | Typical Complexity |
-|-----------|--------------------|
-| `add()` | O(1) average |
-| `remove()` | O(1) average |
-| `contains()` | O(1) average |
-
-Excessive collisions can affect performance.
-
 ### Internal Concept of Hashset / HashTable Concept 
 
 Explained well in Hash-Table.md
@@ -260,33 +249,6 @@ The two structures serve different purposes:
 |-----------|---------|
 | **Hash Table** | Fast search, insertion, and deletion |
 | **Doubly Linked List** | Maintains insertion order |
-
-### Duplicate Handling
-
-```java
-set.add("Java");
-set.add("Python");
-set.add("Java");   // ignored
-```
-
-The original insertion order is preserved:
-
-```text
-Java, Python
-```
-
-### LinkedHashSet vs HashSet
-
-| Aspect | HashSet | LinkedHashSet |
-|--------|---------|---------------|
-| Internal Structure | Hash Table | Hash Table + Doubly Linked List |
-| Insertion | O(1) average | O(1) average |
-| Deletion | O(1) average | O(1) average |
-| Iteration Order | No guarantee | Insertion order |
-| Memory Usage | Lower | Higher |
-| Null | One allowed | One allowed |
-
-`LinkedHashSet` may be slightly slower because it also maintains linked-list information.
 
 ## SortedSet
 
