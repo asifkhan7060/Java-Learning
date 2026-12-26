@@ -1,389 +1,81 @@
-# ArrayDeque Internal Working (Resizable Circular Array)
+# ArrayDeque Internal Working — Resizable Circular Array
 
 ## What is ArrayDeque?
 
-`ArrayDeque` internally uses a **Resizable Circular Array**.
+`ArrayDeque` is a resizable-array implementation of `Deque`. Its backing array is treated as circular so that elements can be inserted and removed efficiently from both ends.
 
-Unlike `ArrayList`, it is **optimized for operations at both ends (Front & Rear)**.
+## Internal Representation
 
----
+A simplified view uses an array and two positions:
 
-# Internal Representation
-
-```text
-Index
-
-0    1    2    3    4    5    6    7
-
-[ ][ ][30][40][50][ ][ ][ ]
-
-      ↑             ↑
-    Front         Rear
-```
-
-Although `ArrayDeque` stores elements in an array, it **does not expose index-based operations**.
-
-Internally it only tracks:
-
-- **Front Index**
-- **Rear Index**
-
----
-
-# Can We Access by Index?
-
-❌ No.
-
-These methods do **not** exist.
-
-```java
-deque.get(2);          // ❌
-
-deque.add(2, 100);     // ❌
-
-deque.remove(3);       // ❌
-```
-
-Because `ArrayDeque` implements:
+- `head` points to the first element.
+- `tail` identifies the next insertion position at the rear.
 
 ```text
-Deque
+Index:   0    1    2    3    4    5
+        [ ]  [ ]  [10] [20] [30] [ ]
+                    ↑         ↑
+                   head      tail
 ```
 
-not
+The real implementation maintains its own internal indices and resizing logic. The diagram is a learning model, not a promise about private field names.
+
+## Why Circular Array?
+
+With a normal array, removing from the front and shifting every remaining element would take O(n). A circular arrangement lets the head move to the next position instead of shifting all elements.
+
+## Wrap-Around Example
+
+Assume a small circular array and that the head is near the final index:
 
 ```text
-List
+Before wrap-around:
+Index:  0    1    2    3    4
+       [ ]  [ ]  [30] [40] [50]
+                   head →
+
+After removing from the front and inserting at the rear,
+free positions can be reused by wrapping around to index 0.
 ```
 
----
-
-# Circular Array Working
-
-Assume the internal capacity is **5**.
-
-## Step 1 : Initial Queue
+Conceptually, the next index can be calculated as:
 
 ```text
-Front                     Rear
-  ↓                          ↓
-
-[10][20][30][40][50]
+nextIndex = (currentIndex + 1) % capacity
 ```
 
-Queue is full.
+The implementation may use optimized index arithmetic rather than this exact expression.
 
----
+## Resizing
 
-## Step 2 : pollFirst()
+When the internal array becomes full, ArrayDeque allocates a larger array and copies the existing elements in logical deque order. This makes insertion at either end **amortized O(1)**: most operations are constant time, while occasional resizing costs O(n).
 
-Remove `10`.
+## Supported Operations
 
-```text
-Front                  Rear
-  ↓                      ↓
+| Operation | Typical complexity |
+|-----------|--------------------|
+| `addFirst()` / `offerFirst()` | Amortized O(1) |
+| `addLast()` / `offerLast()` | Amortized O(1) |
+| `removeFirst()` / `pollFirst()` | Amortized O(1) |
+| `removeLast()` / `pollLast()` | Amortized O(1) |
+| `peekFirst()` / `peekLast()` | O(1) |
+| `contains()` | O(n) |
 
-[  ][20][30][40][50]
-```
+## Why No Index-Based Access?
 
-Front moves forward.
+Deque focuses on operations at the two ends. It does not provide `get(index)` like List. If frequent random access is required, use a List implementation instead.
 
-Index **0** becomes empty.
+## Advantages
 
----
+- Efficient at both ends.
+- Reuses array slots using circular movement.
+- Usually less per-element memory overhead than a linked-node structure.
+- Suitable for Queue, Stack, and sliding-window DSA problems.
 
-## Step 3 : pollFirst()
+## Interview Points
 
-Remove `20`.
-
-```text
-Front               Rear
-  ↓                   ↓
-
-[  ][  ][30][40][50]
-```
-
-Now two empty spaces exist.
-
-However,
-
-Rear is still at the last index.
-
----
-
-## Problem with a Normal Array
-
-Now insert:
-
-```java
-addLast(60);
-```
-
-Current queue
-
-```text
-Front               Rear
-  ↓                   ↓
-
-[  ][  ][30][40][50]
-```
-
-Rear cannot move beyond the last index.
-
-Although empty spaces exist,
-
-```text
-[  ][  ][30][40][50]
-```
-
-they cannot be reused.
-
-Without a circular array,
-
-all elements would need to be shifted.
-
-```text
-[30][40][50][ ][ ]
-```
-
-Time Complexity
-
-```text
-O(n)
-```
-
----
-
-## Circular Array Solution
-
-Instead of shifting,
-
-the Rear wraps around.
-
-```text
-Rear
-
-4 → 0
-```
-
-Insert:
-
-```java
-addLast(60);
-```
-
-```text
-Front
-
-  ↓
-
-[60][  ][30][40][50]
- ↑
-Rear
-```
-
-The empty space at index **0** is reused.
-
----
-
-## Step 5 : addLast(70)
-
-Rear moves again.
-
-```text
-0 → 1
-```
-
-```text
-Front
-
-  ↓
-
-[60][70][30][40][50]
-     ↑
-    Rear
-```
-
-No shifting occurs.
-
----
-
-# Wrap Around Formula
-
-```java
-rear = (rear + 1) % capacity;
-```
-
-Example
-
-```text
-Capacity = 5
-
-Current Rear = 4
-
-(4 + 1) % 5
-
-= 0
-```
-
-So the movement becomes
-
-```text
-0 → 1 → 2 → 3 → 4 → 0 → 1 ...
-```
-
----
-
-# Supported Operations
-
-## Insertion
-
-```java
-addFirst()
-addLast()
-
-offerFirst()
-offerLast()
-
-push()
-offer()
-```
-
-Time Complexity
-
-```text
-Beginning → O(1)
-
-End       → O(1)
-```
-
----
-
-## Deletion
-
-```java
-removeFirst()
-removeLast()
-
-pollFirst()
-pollLast()
-
-pop()
-```
-
-Time Complexity
-
-```text
-Beginning → O(1)
-
-End       → O(1)
-```
-
----
-
-# Why No Middle Operations?
-
-`ArrayDeque` is optimized for
-
-```text
-Front  ⇄  Rear
-```
-
-not
-
-```text
-Index 0
-Index 1
-Index 2
-```
-
-If Java allowed
-
-```java
-add(index, element);
-```
-
-or
-
-```java
-remove(index);
-```
-
-elements would need to be shifted.
-
-Example
-
-```text
-Before
-
-[10][20][30][40]
-
-Insert 25
-
-↓
-
-[10][20][25][30][40]
-```
-
-Shifting is required.
-
-Time Complexity
-
-```text
-O(n)
-```
-
-This defeats the purpose of `ArrayDeque`.
-
-Therefore,
-
-`ArrayDeque` **does not provide index-based methods**.
-
----
-
-# Complexity Summary
-
-| Operation | Complexity | Supported |
-|-----------|:----------:|:---------:|
-| `addFirst()` | **O(1)** | ✅ |
-| `addLast()` | **O(1)** | ✅ |
-| `removeFirst()` | **O(1)** | ✅ |
-| `removeLast()` | **O(1)** | ✅ |
-| `get(index)` | — | ❌ |
-| `add(index, e)` | — | ❌ |
-| `remove(index)` | — | ❌ |
-
----
-
-# Advantages
-
-- Reuses empty spaces.
-- No element shifting.
-- O(1) insertion at both ends.
-- O(1) deletion at both ends.
-- Automatically resizes when required.
-- More efficient than `Stack` for stack operations.
-
----
-
-# ArrayDeque vs ArrayList
-
-| ArrayDeque | ArrayList |
-|------------|-----------|
-| Circular Array | Dynamic Array |
-| Front & Rear based | Index based |
-| O(1) insertion/deletion at both ends | O(1) random access |
-| No index methods | Supports `get()`, `set()`, `add(index)`, `remove(index)` |
-| No middle operations | Supports middle insertion/deletion |
-
----
-
-# Interview Points
-
-- `ArrayDeque` internally uses a **Resizable Circular Array**.
-- It maintains **Front** and **Rear** indexes.
-- It uses indexing internally but **does not expose index-based methods**.
-- Optimized for **O(1)** insertion and deletion at both ends.
-- Middle insertion, deletion, and random access are **not supported**.
-- Considered a modern replacement for the legacy `Stack` class.
-```
+- ArrayDeque is backed by a resizable circular array.
+- It does not allow null elements.
+- It is not thread-safe.
+- End operations are amortized O(1).
+- It is commonly preferred over the legacy Stack class for stack operations.
