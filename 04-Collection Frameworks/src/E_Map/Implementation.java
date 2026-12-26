@@ -5,583 +5,161 @@ import java.util.*;
 public class Implementation {
 
     public static void main(String[] args) {
+        // Run one group at a time while revising. Each starts with fresh data.
+        basicOperations();
+        missingKeyOrNull();
+        updateMethods();
+        viewsAndTraversal();
+        unmodifiableMaps();
+    }
 
-        // =====================================================
-        // Map Methods
-        // =====================================================
+    // ==========================================================
+    // 1. Core Map methods
+    // ==========================================================
 
-        /*
-            Unlike Collection, Map does NOT extend
-            the Collection interface.
-
-            Map stores elements as Key-Value pairs.
-
-            Additional methods are introduced by:
-
-            SortedMap
-
-                firstKey()
-                lastKey()
-                headMap()
-                tailMap()
-                subMap()
-                comparator()
-
-            NavigableMap
-
-                lowerKey()
-                floorKey()
-                ceilingKey()
-                higherKey()
-
-                lowerEntry()
-                floorEntry()
-                ceilingEntry()
-                higherEntry()
-
-                firstEntry()
-                lastEntry()
-
-                pollFirstEntry()
-                pollLastEntry()
-
-                descendingMap()
-
-                navigableKeySet()
-                descendingKeySet()
-
-                subMap(..., boolean)
-                headMap(..., boolean)
-                tailMap(..., boolean)
-
-            ConcurrentMap
-
-                putIfAbsent()
-
-                remove(key, value)
-
-                replace(key, oldValue, newValue)
-
-                compute()
-                computeIfAbsent()
-                computeIfPresent()
-
-                merge()
-
-                forEach()
-
-                replaceAll()
-
-                getOrDefault()
-         */
-
-        // =====================================================
-        // Map Methods Demonstration
-        // =====================================================
-
-        Map<Integer, String> map = new HashMap<>(); // Implemented by HashMap(Common to use)
-
-        map.put(1, "Java");
+    private static void basicOperations() {
+        // A LinkedHashMap makes the printed order easy to follow.
+        // All methods in this section belong to the Map interface.
+        Map<Integer, String> map = new LinkedHashMap<>();
+        System.out.println("1. Insert and replace");
+        System.out.println("Old value: " + map.put(1, "Java"));   // null
         map.put(2, "Python");
         map.put(3, "C++");
-
-        System.out.println("Original Map : " + map);
-
-        // =====================================================
-        // put()
-        // Associates the specified value with the specified key.
-        // If key already exists, old value is replaced.
-        // =====================================================
-
-        System.out.println("\nput()");
-
-        System.out.println("Before put() : " + map);
-
-        map.put(4, "JavaScript");
-
-        System.out.println("After put() : " + map);
-
-        map.put(2, "Spring");
-
-        System.out.println("After Updating Key 2 : " + map);
-
-        // =====================================================
-        // putAll()
-        // Copies all mappings from another Map.
-        // =====================================================
-
-        Map<Integer, String> anotherMap = new HashMap<>();
-
-        anotherMap.put(5, "Go");
-        anotherMap.put(6, "Kotlin");
-        anotherMap.put(7, "Rust");
-
-        System.out.println("\nputAll()");
-
-        System.out.println("Before putAll() : " + map);
-
-        System.out.println("Another Map : " + anotherMap);
-
-        map.putAll(anotherMap);
-
-        System.out.println("After putAll() : " + map);
-
-        // =====================================================
-        // putIfAbsent()
-        // Inserts mapping only if key is absent.
-        // =====================================================
-
-        System.out.println("\nputIfAbsent()");
-
-        System.out.println("Before putIfAbsent() : " + map);
-
-        map.putIfAbsent(2, "PHP");
-
-        map.putIfAbsent(8, "PHP");
-
-        System.out.println("After putIfAbsent() : " + map);
-
-        // =====================================================
-        // get()
-        // Returns value associated with specified key.
-        // =====================================================
-
-        System.out.println("\nget()");
-
-        System.out.println("Value of Key 1 : "
-                + map.get(1));
-
-        System.out.println("Value of Key 6 : "
-                + map.get(6));
-
-        System.out.println("Value of Key 6 : "
-                + map.get(100)); //null
-
-        // =====================================================
-        // getOrDefault()
-        // Returns mapped value or supplied default value.
-        // =====================================================
-
-        System.out.println("\ngetOrDefault()");
-
-        System.out.println("Key 5 : " + map.getOrDefault(5, "Not Found"));
-
-        System.out.println("Key 100 : " + map.getOrDefault(100, "Not Found"));
-
-        // =====================================================
-        // remove(key)
-        // Removes mapping using key.
-        // =====================================================
-
-        System.out.println("\nremove(key)");
-
-        System.out.println("Before remove() : " + map);
-
-        map.remove(8); // for wrong index nothing happens
-
-        System.out.println("After remove() : " + map);
-
-        // =====================================================
-        // remove(key, value)
-        // Removes mapping only if both match.
-        // =====================================================
-
-        System.out.println("\nremove(key, value)");
-
-        System.out.println("Before remove(key,value) : "
-                + map);
-
-        map.remove(7, "Rust"); // for wrong input nothing happens
-
-        System.out.println("After remove(key,value) : "
-                + map);
-
-        // =====================================================
-        // replace(key, value)
-        // Replaces value for specified key.
-        // =====================================================
-
-        System.out.println("\nreplace(key, value)");
-
-        System.out.println("Before replace() : " + map);
-
-        map.replace(1, "Core Java"); // for wrong index nothing happens
-
-        System.out.println("After replace() : " + map);
-
-        // =====================================================
-        // replace(key, oldValue, newValue)
-        // Replaces value only if old value matches.
-        // =====================================================
-
-        System.out.println("\nreplace(key, oldValue, newValue)");
-
-        System.out.println("Before replace() : " + map);
-
-        map.replace(2, "Spring", "Spring Boot"); // for wrong index and value it skips
-
-        System.out.println("After replace() : " + map);
-
-        // =====================================================
-        // replaceAll()
-        // Replaces every value using lambda expression.
-        // =====================================================
-
-        System.out.println("\nreplaceAll()");
-
-        System.out.println("Before replaceAll() : " + map);
-
-        map.replaceAll((key, value) -> value.toUpperCase());
-
-        System.out.println("After replaceAll() : " + map);
-
-        // =====================================================
-        // containsKey()
-        // Checks whether the specified key exists.
-        // =====================================================
-
-        System.out.println("\ncontainsKey()");
-
-        System.out.println("Map : " + map);
-
-        System.out.println("Contains Key 3 : "
-                + map.containsKey(3));
-
-        System.out.println("Contains Key 100 : "
-                + map.containsKey(100));
-
-        // =====================================================
-        // containsValue()
-        // Checks whether the specified value exists.
-        // =====================================================
-
-        System.out.println("\ncontainsValue()");
-
-        System.out.println("Contains Value 'GO' : "
-                + map.containsValue("GO"));
-
-        System.out.println("Contains Value 'SWIFT' : "
-                + map.containsValue("SWIFT"));
-
-        // =====================================================
-        // keySet()
-        // Returns a Set containing all keys.
-        // =====================================================
-
-        System.out.println("\nkeySet()");
-
-        Set<Integer> keys = map.keySet();
-
-        System.out.println("Keys : " + keys);
-
-        // =====================================================
-        // values()
-        // Returns a Collection containing all values.
-        // =====================================================
-
-        System.out.println("\nvalues()");
-
-        Collection<String> values = map.values();
-
-        System.out.println("Values : " + values);
-
-        // =====================================================
-        // entrySet()
-        // Returns a Set containing all key-value pairs.
-        // =====================================================
-
-        System.out.println("\nentrySet()");
-
-        Set<Map.Entry<Integer, String>> entries =
-                map.entrySet();
-
-        System.out.println("Entries : " + entries);
-
-        // =====================================================
-        // forEach()
-        // Traverses every key-value mapping.
-        // =====================================================
-
-        System.out.println("\nforEach()");
-
-        map.forEach((key, value) -> System.out.println(key + " -> " + value));
-
-        // =====================================================
-        // compute()
-        // Computes a new value for specified key.
-        // =====================================================
-
-        System.out.println("\ncompute()");
-
-        System.out.println("Before compute() : " + map);
-
-        map.compute(1, (key, value) -> value + " Programming");
-
-        System.out.println("After compute() : " + map);
-
-        // =====================================================
-        // computeIfAbsent()
-        // Computes value only if key is absent.
-        // =====================================================
-
-        System.out.println("\ncomputeIfAbsent()");
-
-        System.out.println("Before computeIfAbsent() : "
-                + map);
-
-        map.computeIfAbsent(10,key -> "DART");
-
-        map.computeIfAbsent(2, key -> "FLUTTER");
-
-        System.out.println("After computeIfAbsent() : " + map);
-
-        // =====================================================
-        // computeIfPresent()
-        // Computes value only if key already exists.
-        // =====================================================
-
-        System.out.println("\ncomputeIfPresent()");
-
-        System.out.println("Before computeIfPresent() : "
-                + map);
-
-        map.computeIfPresent(10, (key, value) -> value + " LANGUAGE");
-
-        map.computeIfPresent(100, (key, value) -> "UNKNOWN");
-
-        System.out.println("After computeIfPresent() : " + map);
-
-        // =====================================================
-        // merge()
-        // Merges existing value with supplied value.
-        // =====================================================
-
-        System.out.println("\nmerge()");
-
-        System.out.println("Before merge() : " + map);
-
-        map.merge(10, " FRAMEWORK", (oldValue, newValue) -> oldValue + newValue);
-
-        map.merge(
-                20, //new index
-                "REACT", //new value
-                (oldValue, newValue) -> //oldValue=0
-                        oldValue + newValue);
-
-        System.out.println("After merge() : " + map);
-
-        // =====================================================
-        // size()
-        // Returns total number of key-value mappings.
-        // =====================================================
-
-        System.out.println("\nsize()");
-
-        System.out.println("Map : " + map);
-
-        System.out.println("Size : "
-                + map.size());
-
-        // =====================================================
-        // isEmpty()
-        // Checks whether map is empty.
-        // =====================================================
-
-        System.out.println("\nisEmpty()");
-
-        System.out.println("Map : " + map);
-
-        System.out.println("isEmpty() : "
-                + map.isEmpty());
-
-        // =====================================================
-        // Ways to Traverse a Map
-        // =====================================================
-
-        Map<Integer, String> traverseMap =
-                new HashMap<>();
-
-        traverseMap.put(101, "Java");
-        traverseMap.put(102, "Python");
-        traverseMap.put(103, "C++");
-        traverseMap.put(104, "JavaScript");
-        traverseMap.put(105, "Go");
-
-        System.out.println("\nTraversal Map : "
-                + traverseMap);
-
-        // =====================================================
-        // Using entrySet()
-        // =====================================================
-
-        System.out.println("\nUsing entrySet()");
-
-        for (Map.Entry<Integer, String> entry :
-                traverseMap.entrySet()) {
-
-            System.out.println(
-                    entry.getKey()
-                            + " -> "
-                            + entry.getValue());
-
+        System.out.println("Old value: " + map.put(2, "Spring")); // Python
+
+        Map<Integer, String> more = new LinkedHashMap<>();
+        more.put(4, "Go");
+        more.put(5, "Kotlin");
+        map.putAll(more);
+        map.putIfAbsent(2, "PHP"); // No change to Spring
+        map.putIfAbsent(6, "PHP"); // New mapping
+        System.out.println(map);
+
+        System.out.println("Key 1: " + map.get(1));       // Java
+        System.out.println("Key 100: " + map.get(100));   // null
+        System.out.println(map.getOrDefault(100, "Not found"));
+        System.out.println("Has 3: " + map.containsKey(3));        // true
+        System.out.println("Has Go: " + map.containsValue("Go")); // true
+
+        System.out.println("Removed: " + map.remove(6));           // PHP
+        System.out.println("Match: " + map.remove(5, "Go"));       // false
+        System.out.println("Match: " + map.remove(5, "Kotlin"));   // true
+        System.out.println("Old value: " + map.replace(1, "Core Java"));
+        System.out.println("Replaced: " + map.replace(2, "Spring", "Spring Boot"));
+
+        map.replaceAll((key, value) -> value.toUpperCase(Locale.ROOT));
+        System.out.println("After replaceAll: " + map);
+        System.out.println("Size: " + map.size()); // 4
+        map.clear();
+        System.out.println("Empty after clear: " + map.isEmpty()); // true
+    }
+
+    // ==========================================================
+    // 2. Missing key vs a key mapped to null
+    // ==========================================================
+
+    private static void missingKeyOrNull() {
+        System.out.println("\n2. Missing key or null value?");
+        Map<Integer, String> map = new HashMap<>();
+        map.put(1, "Spring");
+        map.put(2, null);
+        for (int key = 1; key <= 3; key++) {
+            System.out.printf("key=%d, present=%b, value=%s, default lookup=%s%n",
+                    key, map.containsKey(key), map.get(key), map.getOrDefault(key, "NA"));
+        }
+        // Only key 3 returned the fallback. It still has no mapping.
+        map.putIfAbsent(2, "Java");
+        System.out.println("After putIfAbsent: " + map.get(2)); // Java
+    }
+
+    // ==========================================================
+    // 3. compute(), computeIfAbsent(), computeIfPresent() and merge()
+    // ==========================================================
+
+    private static void updateMethods() {
+        System.out.println("\n3. Updating counts");
+        Map<String, Integer> count = new LinkedHashMap<>();
+        count.compute("Java", (key, old) -> old == null ? 1 : old + 1);
+        count.computeIfAbsent("Java", key -> 99); // Skip existing non-null value
+        count.computeIfAbsent("SQL", key -> 1);
+        count.computeIfPresent("SQL", (key, old) -> old + 2);
+        count.computeIfPresent("Go", (key, old) -> 100); // Missing, so skipped
+        System.out.println("After compute methods: " + count); // {Java=1, SQL=3}
+
+        count.merge("Java", 1, Integer::sum); // Existing -> combine
+        count.merge("Go", 1, Integer::sum);   // Missing -> insert 1
+        System.out.println("After merge: " + count); // {Java=2, SQL=3, Go=1}
+        count.compute("Go", (key, old) -> null); // Remove Go
+        count.computeIfAbsent("Rust", key -> null); // Leave Rust absent
+        System.out.println("After null results: " + count);
+    }
+
+    // ==========================================================
+    // 4. Backed views and traversal
+    // ==========================================================
+
+    private static void viewsAndTraversal() {
+        System.out.println("\n4. Traversal");
+        Map<Integer, String> courses = new LinkedHashMap<>();
+        courses.put(101, "Java");
+        courses.put(102, "Python");
+        courses.put(103, "Java");
+
+        Set<Integer> keys = courses.keySet();
+        Collection<String> values = courses.values();
+        Set<Map.Entry<Integer, String>> entries = courses.entrySet();
+        System.out.println("Keys: " + keys);
+        System.out.println("Values: " + values); // Duplicates are kept
+        for (Map.Entry<Integer, String> entry : entries) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
         }
 
-        // =====================================================
-        // Using keySet()
-        // =====================================================
+        for (Integer id : keys) System.out.println("ID: " + id);
+        for (String course : values) System.out.println("Course: " + course);
+        courses.forEach((id, name) -> System.out.println(id + " = " + name));
+        entries.stream().filter(e -> e.getValue().equals("Java")).forEach(System.out::println);
 
-        System.out.println("\nUsing keySet()");
-
-        for (Integer key : traverseMap.keySet()) {
-
-            System.out.println(
-                    key + " -> "
-                            + traverseMap.get(key));
-
+        // Views reflect later edits and can remove entries from the backing map.
+        courses.put(104, "Go");
+        System.out.println("Keys after put: " + keys);
+        keys.remove(104);
+        Iterator<Map.Entry<Integer, String>> it = entries.iterator();
+        while (it.hasNext()) {
+            Map.Entry<Integer, String> entry = it.next();
+            if (entry.getKey() == 101) entry.setValue("Core Java");
+            if (entry.getKey() == 102) it.remove();
         }
+        System.out.println("After view edits: " + courses); // {101=Core Java, 103=Java}
+    }
 
-        // =====================================================
-        // Using values()
-        // =====================================================
+    // ==========================================================
+    // 5. Map.of(), Map.entry(), Map.ofEntries() and Map.copyOf()
+    // ==========================================================
 
-        System.out.println("\nUsing values()");
+    private static void unmodifiableMaps() {
+        System.out.println("\n5. Unmodifiable maps");
+        Map<Integer, String> fixed = Map.of(1, "Java", 2, "Python");
+        Map<Integer, String> entries = Map.ofEntries(Map.entry(1, "Java"), Map.entry(2, "Go"));
+        System.out.println("Map.of: " + fixed);
+        System.out.println("Map.ofEntries: " + entries);
+        // The order of these factory-created maps can vary.
 
-        for (String value :
-                traverseMap.values()) {
+        Map<Integer, String> original = new HashMap<>(fixed);
+        Map<Integer, String> snapshot = Map.copyOf(original);
+        Map<Integer, String> view = Collections.unmodifiableMap(original);
+        original.put(1, "Spring");
+        System.out.println("Snapshot: " + snapshot.get(1)); // Java
+        System.out.println("Live read-only view: " + view.get(1)); // Spring
 
-            System.out.println(value);
-
+        try {
+            fixed.put(3, "SQL");
+        } catch (UnsupportedOperationException expected) {
+            System.out.println("Adding to Map.of() is unsupported.");
         }
-
-        // =====================================================
-        // Using Iterator
-        // =====================================================
-
-        System.out.println("\nUsing Iterator");
-
-        Iterator<Map.Entry<Integer, String>> iterator =
-                traverseMap.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-
-            Map.Entry<Integer, String> entry =
-                    iterator.next();
-
-            System.out.println(
-                    entry.getKey()
-                            + " -> "
-                            + entry.getValue());
-
+        try {
+            Map.of(1, "Java", 1, "Go");
+        } catch (IllegalArgumentException expected) {
+            System.out.println("Map.of() rejects duplicate keys.");
         }
-
-        // =====================================================
-        // Using Enhanced For Loop
-        // =====================================================
-
-        System.out.println("\nUsing Enhanced For Loop");
-
-        for (Map.Entry<Integer, String> entry :
-                traverseMap.entrySet()) {
-
-            System.out.println(entry);
-
-        }
-
-        // =====================================================
-        // Using forEach()
-        // =====================================================
-
-        System.out.println("\nUsing forEach()");
-
-        traverseMap.forEach((key, value) -> System.out.println(key + " -> " + value));
-
-        // =====================================================
-        // Using Stream API
-        // =====================================================
-
-        System.out.println("\nUsing Stream API");
-
-        traverseMap.entrySet().stream().forEach(System.out::println);
-
-        // =====================================================
-        // clear()
-        // Removes all mappings from the map.
-        // =====================================================
-
-        System.out.println("\nclear()");
-
-        System.out.println("Before clear() : "
-                + traverseMap);
-
-        traverseMap.clear();
-
-        System.out.println("After clear() : "
-                + traverseMap);
-
-        // =====================================================
-        // Additional Map Methods
-        // =====================================================
-
-        // Java 9 (Static Factory Methods)
-
-        // Map.of()
-        // Map.ofEntries()
-        // Map.copyOf()
-
-        // =====================================================
-        // Map.of()
-        // =====================================================
-
-        System.out.println("\nMap.of()");
-
-        Map<Integer, String> immutableMap =
-                Map.of(1, "Java", 2, "Python", 3, "C++");
-
-        System.out.println("Immutable Map : "
-                + immutableMap);
-
-        // immutableMap.put(4, "Go");
-        // UnsupportedOperationException
-
-        // =====================================================
-        // Map.ofEntries()
-        // =====================================================
-
-        System.out.println("\nMap.ofEntries()");
-
-        Map<Integer, String> entryMap =
-                Map.ofEntries(Map.entry(1, "Java"), Map.entry(2, "Python"), Map.entry(3, "Go"));
-
-        System.out.println(
-                "Map.ofEntries() : "
-                        + entryMap);
-
-        // =====================================================
-        // Map.copyOf()
-        // =====================================================
-
-        System.out.println("\nMap.copyOf()");
-
-        HashMap<Integer, String> original =
-                new HashMap<>();
-
-        original.put(11, "Spring");
-        original.put(22, "Hibernate");
-        original.put(33, "Docker");
-
-        Map<Integer, String> copy =
-                Map.copyOf(original);
-
-        System.out.println(
-                "Original Map : "
-                        + original);
-
-        System.out.println(
-                "Immutable Copy : "
-                        + copy);
-
-        // copy.put(44, "Kubernetes");
-        // UnsupportedOperationException
-
     }
 }

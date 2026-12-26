@@ -1,1226 +1,171 @@
-# Understanding `equals()` and `hashCode()` in `HashMap`
+# HashMap Internal Working — Buckets, equals() and hashCode()
 
-One of the most common interview questions is:
+> **Scope** — Follow the employee and collision examples in [Implementation.java](Implementation.java). Start with the first three cases. The final section covers OpenJDK 21 implementation details for interviews.
 
-> **Why should we override `equals()` and `hashCode()` when using a custom object as a `HashMap` key?**
+## What is a Bucket?
 
-Let's understand it step by step.
+A hash table has an array of slots called **buckets**. A bucket can be empty or hold entries. An entry keeps the key, its value and a hash used for lookup.
 
----
+When you call `get(key)`, the map calculates which bucket to search. This avoids scanning every mapping. After locating a candidate with the matching hash, the map checks whether the key is the same object or equal according to `equals()`.
 
-# Example Code
+| Question | Answered by |
+|----------|-------------|
+| Where should the search start? | The key's hash and the current table capacity |
+| Does the candidate represent this key? | Reference identity or `equals()` after the hash check |
+| What if another key uses the same bucket? | Keep looking within that bucket |
 
-```java
-HashMap<EmployeeKey, String> employeeDemo =
-        new HashMap<>();
+## Case 1 — Two Objects With the Same Data
 
-EmployeeKey employee1 =
-        new EmployeeKey(101, "Rudra");
-
-EmployeeKey employee2 =
-        new EmployeeKey(101, "Rudra");
-
-employeeDemo.put(employee1, "Developer");
-
-System.out.println(
-        employeeDemo.get(employee2)
-);
-```
-
----
-
-# Step 1 : Create HashMap
+Suppose a class stores an employee ID and name but inherits both methods from `Object`.
 
 ```java
-HashMap<EmployeeKey, String> employeeDemo =
-        new HashMap<>();
-```
-
-Initially the HashMap is empty.
-
-```text
-HashMap
-
-Empty
-```
-
----
-
-# Step 2 : Create `employee1`
-
-```java
-EmployeeKey employee1 =
-        new EmployeeKey(101, "Rudra");
-```
-
-Memory
-
-```text
-employee1
-   │
-   ▼
-+----------------------+
-| id   = 101           |
-| name = "Rudra"       |
-+----------------------+
-
-Memory Address : A1
-```
-
----
-
-# Step 3 : Create `employee2`
-
-```java
-EmployeeKey employee2 =
-        new EmployeeKey(101, "Rudra");
-```
-
-Memory
-
-```text
-employee1                     employee2
-   │                              │
-   ▼                              ▼
-
-+------------------+          +------------------+
-| id = 101         |          | id = 101         |
-| name = Rudra     |          | name = Rudra     |
-+------------------+          +------------------+
-
-Address : A1                Address : B7
-```
-
-Although both objects contain the same data,
-
-they are **different objects**.
-
-```java
-employee1 == employee2
-```
-
-Output
-
-```text
-false
-```
-
-Because `==` compares **memory addresses**, not object data.
-
----
-
-# Step 4 : Insert into HashMap
-
-```java
-employeeDemo.put(employee1, "Developer");
-```
-
-When `put()` is called, HashMap performs two operations.
-
-## Step 4.1 : Calculate `hashCode()`
-
-Since `EmployeeKey` has **not overridden** `hashCode()`,
-Java uses the default implementation from the `Object` class.
-
-```text
-employee1
-
-↓
-
-Default hashCode()
-
-↓
-
-123456 (example)
-```
-
-HashMap calculates the bucket number.
-
-```text
-Bucket = hashCode % Capacity
-
-123456 % 16
-
-↓
-
-Bucket 0
-```
-
-Now the entry is stored.
-
-```text
-HashMap
-
-Bucket 0
-
-employee1 ─────► Developer
-```
-
----
-
-# Step 5 : Retrieve using `employee2`
-
-```java
-employeeDemo.get(employee2);
-```
-
-Again, HashMap starts by calculating the hash code.
-
-## Step 5.1 : Calculate `hashCode()`
-
-Since `employee2` is a different object,
-
-its default hash code is also different.
-
-```text
-employee2
-
-↓
-
-Default hashCode()
-
-↓
-
-987654 (example)
-```
-
-HashMap calculates
-
-```text
-Bucket = hashCode % Capacity
-
-987654 % 16
-
-↓
-
-Bucket 6
-```
-
-HashMap immediately searches **Bucket 6**.
-
-```text
-Bucket 6
-
-Empty
-```
-
-Since nothing exists in Bucket 6,
-
-the result is
-
-```text
-null
-```
-
----
-
-# Why Doesn't HashMap Search Every Bucket?
-
-Suppose a HashMap contains **1 million entries**.
-
-Searching every bucket would make retrieval very slow.
-
-Instead, HashMap uses the hash code to jump directly to one bucket.
-
-```text
-hashCode()
-
-↓
-
-Bucket Number
-
-↓
-
-Search Only That Bucket
-```
-
-This is why `HashMap` provides **very fast average O(1) lookup**.
-
----
-
-## Current Result
-
-Because `equals()` and `hashCode()` are **not overridden**,
-
-```java
-employeeDemo.get(employee2);
-```
-
-returns
-
-```text
-null
-```
-
-even though both objects contain the same values (`101`, `"Rudra"`).
-
-In the next step, we will see how overriding `hashCode()` and `equals()` allows HashMap to locate the correct bucket and identify the correct key.
-
-
-
-# Example Code
-
-```java
-import java.util.HashMap;
-import java.util.Objects;
-
-public class Main {
-
-    public static void main(String[] args) {
-
-        HashMap<EmployeeKey, String> employeeDemo =
-                new HashMap<>();
-
-        EmployeeKey employee1 =
-                new EmployeeKey(101, "Rudra");
-
-        EmployeeKey employee2 =
-                new EmployeeKey(101, "Rudra");
-
-        employeeDemo.put(employee1, "Developer");
-
-        System.out.println(
-                employeeDemo.get(employee2)
-        );
+class PlainKey {
+    final int id;
+    final String name;
+
+    PlainKey(int id, String name) {
+        this.id = id;
+        this.name = name;
     }
 }
 
-class EmployeeKey {
+PlainKey a = new PlainKey(101, "Rudra");
+PlainKey b = new PlainKey(101, "Rudra");
+Map<PlainKey, String> roles = new HashMap<>();
+roles.put(a, "Developer");
 
-    int id;
-    String name;
+System.out.println(a == b);       // false
+System.out.println(a.equals(b));  // false
+System.out.println(roles.get(a)); // Developer
+System.out.println(roles.get(b)); // null
+```
+
+### Why Does get(b) Return null?
+
+The objects contain the same fields, but the inherited `equals()` recognizes only the same instance. Different objects **can** have the same hash code. Even if these two land in the same bucket, their equality check still fails.
+
+## Case 2 — Override Both Methods
+
+Here the ID and name together identify an employee. Use exactly the same fields for hashing and equality.
+
+```java
+final class EmployeeKey {
+    final int id;
+    final String name;
 
     EmployeeKey(int id, String name) {
-
         this.id = id;
         this.name = name;
-
     }
 
     @Override
     public boolean equals(Object obj) {
-
-        if (this == obj)
-            return true;
-
-        if (!(obj instanceof EmployeeKey))
-            return false;
-
-        EmployeeKey other =
-                (EmployeeKey) obj;
-
-        return id == other.id &&
-                Objects.equals(name, other.name);
-
+        if (this == obj) return true;
+        if (!(obj instanceof EmployeeKey other)) return false;
+        return id == other.id && Objects.equals(name, other.name);
     }
 
     @Override
     public int hashCode() {
-
         return Objects.hash(id, name);
-
     }
 }
+
+EmployeeKey employee1 = new EmployeeKey(101, "Rudra");
+EmployeeKey employee2 = new EmployeeKey(101, "Rudra");
+Map<EmployeeKey, String> roles = new HashMap<>();
+roles.put(employee1, "Developer");
+System.out.println(roles.get(employee2)); // Developer
 ```
 
-**Output**
+### Dry Run
 
-```text
-Developer
-```
+| Step | Test | Result |
+|------|------|--------|
+| 1 | `employee1 == employee2` | `false` because there are two objects |
+| 2 | Same ID and name produce the same hash | Both searches start in the same bucket |
+| 3 | `employee2.equals(employee1)` | `true` |
+| 4 | `get(employee2)` | Returns `"Developer"` |
+| 5 | `put(employee2, "Lead")` | Returns `"Developer"`, updates the value and keeps size 1 |
 
----
+> **Rule** — Equal keys must produce equal hash codes. Equal hash codes alone cannot prove equality.
 
-# Why Does it Print `Developer`?
+If the ID alone is the real identifier, use it alone in **both** methods. Avoid fields that may change while the object is a key. An immutable record such as `record EmployeeKey(int id, String name) {}` also supplies both methods for its components.
 
-Now `EmployeeKey` **overrides both `equals()` and `hashCode()`**.
+## Case 3 — Hash Collision
 
-Because of this, HashMap treats `employee1` and `employee2` as the **same logical key**, even though they are different objects.
+In the Java example, `CollisionKey.hashCode()` deliberately returns `1` for every object. Its `equals()` compares IDs. This makes a collision easy to reproduce.
 
----
+| Operation | Entries with the same hash | Size |
+|-----------|----------------------------|-----:|
+| Insert ID 1, Java | `1=Java` | 1 |
+| Insert ID 2, Python | `1=Java, 2=Python` | 2 |
+| Insert ID 3, Spring | `1=Java, 2=Python, 3=Spring` | 3 |
+| Insert ID 2, Go | `1=Java, 2=Go, 3=Spring` | 3 |
 
-# Step 1 : Create HashMap
+The table lists the mappings, without promising their iteration order. Searching for a fresh key with ID 2 returns `Go`. Searching for ID 4 returns `null`.
 
-```java
-HashMap<EmployeeKey, String> employeeDemo =
-        new HashMap<>();
-```
+A constant hash is useful for this demonstration. In normal code, distribute keys across buckets to keep searches short.
 
-Initially
+## How OpenJDK 21 Selects a Bucket
 
-```text
-HashMap
-
-Empty
-```
-
----
-
-# Step 2 : Create `employee1`
-
-```java
-EmployeeKey employee1 =
-        new EmployeeKey(101, "Rudra");
-```
-
-Memory
-
-```text
-employee1
-   │
-   ▼
-+----------------------+
-| id   = 101           |
-| name = Rudra         |
-+----------------------+
-
-Address : A1
-```
-
----
-
-# Step 3 : Create `employee2`
+For a non-null key, this simplified calculation matches the usual OpenJDK index calculation after the table exists.
 
 ```java
-EmployeeKey employee2 =
-        new EmployeeKey(101, "Rudra");
+int capacity = 16;
+int hash = Integer.hashCode(17);
+int spread = hash ^ (hash >>> 16);
+int index = (capacity - 1) & spread;
+System.out.println(index); // 1
 ```
 
-Memory
+- `>>> 16` shifts the upper bits down, and `^` mixes them with the lower bits.
+- Capacity is a power of two, so `capacity - 1` gives a mask for the index.
+- A `null` key uses hash zero. Other keys can also occupy bucket zero.
 
-```text
-employee1                     employee2
-   │                              │
-   ▼                              ▼
+### Why Can a Resize Separate Two Keys?
 
-+------------------+          +------------------+
-|101 Rudra         |          |101 Rudra         |
-+------------------+          +------------------+
+For small integer keys `1` and `17`, the spread hashes equal the numbers themselves.
 
-Address : A1                Address : B7
-```
-
-Although both objects contain the same data,
-
-```java
-employee1 == employee2
-```
-
-returns
-
-```text
-false
-```
-
-because they are different objects.
-
----
-
-# Step 4 : Store in HashMap
-
-```java
-employeeDemo.put(employee1, "Developer");
-```
-
-HashMap first calls
-
-```java
-employee1.hashCode();
-```
-
-Our overridden method executes.
-
-```java
-@Override
-public int hashCode() {
-    return Objects.hash(id, name);
-}
-```
-
-Since
-
-```text
-id   = 101
-name = Rudra
-```
-
-the generated hash code is the same every time for these values.
-
-Example
-
-```text
-Objects.hash(101, "Rudra")
-
-↓
-
-54321 (example)
-```
-
-HashMap calculates
-
-```text
-Bucket = hashCode % Capacity
-
-54321 % 16
-
-↓
-
-Bucket 5
-```
-
-Stores
-
-```text
-Bucket 5
-
-employee1  ─────► Developer
-```
-
----
-
-# Step 5 : Search using `employee2`
-
-```java
-employeeDemo.get(employee2);
-```
-
-HashMap again calls
-
-```java
-employee2.hashCode();
-```
-
-Since `employee2` also has
-
-```text
-id   = 101
-name = Rudra
-```
-
-it generates the **same hash code**.
-
-```text
-Objects.hash(101, "Rudra")
-
-↓
-
-54321
-```
-
-Again,
-
-```text
-54321 % 16
-
-↓
-
-Bucket 5
-```
-
-HashMap directly jumps to **Bucket 5**.
-
----
-
-# Step 6 : Compare Keys using `equals()`
-
-Bucket 5 contains
-
-```text
-employee1 ─────► Developer
-```
-
-HashMap now checks
-
-```java
-employee1.equals(employee2);
-```
-
----
-
-## Check 1
-
-```java
-if (this == obj)
-```
-
-```text
-employee1 == employee2
-
-↓
-
-false
-```
-
-Continue.
-
----
-
-## Check 2
-
-```java
-if (!(obj instanceof EmployeeKey))
-```
-
-```text
-employee2 is EmployeeKey
-
-↓
-
-true
-```
-
-Continue.
-
----
-
-## Check 3
-
-```java
-EmployeeKey other =
-        (EmployeeKey) obj;
-```
-
-Now
-
-```text
-other
-
-↓
-
-employee2
-```
-
----
-
-## Check 4
-
-Compare both fields.
-
-```java
-id == other.id
-
-↓
-
-101 == 101
-
-↓
-
-true
-```
-
-```java
-Objects.equals(name, other.name)
-
-↓
-
-Rudra == Rudra
-
-↓
-
-true
-```
-
-Final result
-
-```text
-true && true
-
-↓
-
-true
-```
-
----
-
-# Step 7 : Return Value
-
-HashMap now knows
-
-```text
-Correct Bucket ✔
-
-Correct Key ✔
-```
-
-Therefore,
-
-```text
-Return
-
-Developer
-```
-
----
-
-# Complete Flow
-
-```text
-employee2
-
-      │
-      ▼
-
-hashCode()
-
-      │
-      ▼
-
-Bucket 5
-
-      │
-      ▼
-
-employee1 found
-
-      │
-      ▼
-
-equals()
-
-      │
-      ▼
-
-101 == 101 ✔
-
-Rudra == Rudra ✔
-
-      │
-      ▼
-
-true
-
-      │
-      ▼
-
-Developer
-```
-
----
-
-# Memory Trick
-
-```text
-hashCode()
-
-↓
-
-Find Bucket
-
-↓
-
-equals()
-
-↓
-
-Find Correct Key
-
-↓
-
-Return Value
-```
-
-## Interview Answer
-
-> `hashCode()` finds the correct bucket, and `equals()` verifies that the key inside that bucket matches the searched key. Since both methods are overridden correctly, `employee2` is considered equal to `employee1`, so HashMap returns `"Developer"`.
-
-
-# Hash Collision in HashMap (Step-by-Step)
-
-## Example Code
-
-```java
-HashMap<CollisionKey, String> collisionDemo =
-        new HashMap<>();
-
-collisionDemo.put(new CollisionKey(1), "Java");
-
-collisionDemo.put(new CollisionKey(2), "Python");
-
-collisionDemo.put(new CollisionKey(3), "Spring");
-```
-
----
-
-# Step 1 : Create HashMap
-
-```java
-HashMap<CollisionKey, String> collisionDemo =
-        new HashMap<>();
-```
-
-Initially
-
-```text
-HashMap
-
-Empty
-```
-
----
-
-# Step 2 : Insert First Entry
-
-```java
-collisionDemo.put(
-        new CollisionKey(1),
-        "Java"
-);
-```
-
-HashMap first calls
-
-```java
-hashCode()
-```
-
-Our overridden method
-
-```java
-@Override
-public int hashCode() {
-
-    return 1;
+| Key | Capacity 16, mask 15 | Capacity 32, mask 31 |
+|-----|---------------------|---------------------|
+| 1 | Bucket 1 | Bucket 1 |
+| 17 | Bucket 1 | Bucket 17 |
 
-}
-```
-
-always returns
-
-```text
-1
-```
-
-So
-
-```text
-Bucket = 1
-```
-
-HashMap stores
-
-```text
-Bucket 1
-
-CollisionKey(1)
-      │
-      ▼
-    Java
-```
-
----
-
-# Step 3 : Insert Second Entry
-
-```java
-collisionDemo.put(
-        new CollisionKey(2),
-        "Python"
-);
-```
-
-Again
-
-```java
-hashCode()
-```
-
-returns
-
-```text
-1
-```
-
-HashMap again goes to
-
-```text
-Bucket 1
-```
-
-Now Bucket 1 already contains
-
-```text
-CollisionKey(1)
-```
-
-HashMap cannot immediately store the new entry.
-
-It first checks
-
-```java
-CollisionKey(1).equals(
-        CollisionKey(2)
-);
-```
-
-Internally
-
-```java
-return id == other.id;
-```
-
-Comparison
-
-```text
-1 == 2
-
-↓
-
-false
-```
-
-Means
-
-```text
-Different Key
-```
-
-So HashMap stores it in the same bucket.
-
-```text
-Bucket 1
-
-CollisionKey(1) ───► Java
-
-CollisionKey(2) ───► Python
-```
-
-This situation is called
-
-```text
-Hash Collision
-```
-
-because two different keys have the same hash code.
-
----
-
-# Step 4 : Insert Third Entry
-
-```java
-collisionDemo.put(
-        new CollisionKey(3),
-        "Spring"
-);
-```
-
-Again
-
-```java
-hashCode()
-```
-
-returns
-
-```text
-1
-```
-
-HashMap goes to
-
-```text
-Bucket 1
-```
-
-Now Bucket 1 contains
-
-```text
-CollisionKey(1)
-
-CollisionKey(2)
-```
-
-HashMap compares one by one.
-
-First
-
-```java
-CollisionKey(1).equals(
-        CollisionKey(3)
-);
-```
-
-Result
-
-```text
-1 == 3
-
-↓
-
-false
-```
-
-Move to next entry.
-
-Now
-
-```java
-CollisionKey(2).equals(
-        CollisionKey(3)
-);
-```
-
-Result
-
-```text
-2 == 3
-
-↓
-
-false
-```
-
-No matching key found.
-
-Store new entry.
-
----
-
-# Final Bucket
-
-```text
-Bucket 1
+At capacity 16 they collide. After doubling, the mask uses one more bit. Entries can stay at the old index or move forward by the old capacity. OpenJDK reuses each stored hash during redistribution.
 
-CollisionKey(1)
-        │
-        ▼
-      Java
+## Resizing and Treeification
 
-CollisionKey(2)
-        │
-        ▼
-     Python
+**Resizing** increases the number of buckets. **Treeification** changes the structure inside a crowded bucket. The two decisions use different thresholds.
 
-CollisionKey(3)
-        │
-        ▼
-     Spring
-```
-
-All three entries are stored inside the **same bucket**.
-
----
-
-# Why Doesn't HashMap Replace the Value?
-
-Suppose you insert
-
-```java
-collisionDemo.put(
-        new CollisionKey(1),
-        "Java 21"
-);
-```
-
-HashMap
-
-```text
-hashCode()
-
-↓
-
-Bucket 1
-```
-
-Finds
-
-```text
-CollisionKey(1)
-```
-
-Now
-
-```java
-CollisionKey(1).equals(
-        CollisionKey(1)
-);
-```
-
-returns
-
-```text
-true
-```
-
-Since the key already exists,
-
-HashMap replaces the value.
-
-```text
-Before
-
-CollisionKey(1)
-      │
-      ▼
-     Java
-
-↓
-
-After
-
-CollisionKey(1)
-      │
-      ▼
-    Java 21
-```
-
-No new entry is created.
-
----
-
-# Retrieval Example
-
-Suppose
-
-```java
-collisionDemo.get(
-        new CollisionKey(2)
-);
-```
-
-HashMap
-
-### Step 1
-
-```text
-hashCode()
-
-↓
-
-1
-
-↓
-
-Bucket 1
-```
-
-### Step 2
-
-Check first entry
-
-```java
-CollisionKey(1).equals(
-        CollisionKey(2)
-);
-```
-
-Result
-
-```text
-false
-```
-
-Move to next.
-
-### Step 3
-
-```java
-CollisionKey(2).equals(
-        CollisionKey(2)
-);
-```
-
-Result
-
-```text
-true
-```
-
-HashMap immediately returns
-
-```text
-Python
-```
-
----
-
-# Internal Search Flow
-
-```text
-get(CollisionKey(2))
-
-        │
-        ▼
-
-hashCode()
-
-        │
-        ▼
-
-Bucket 1
-
-        │
-        ▼
-
-CollisionKey(1)
+| Detail | OpenJDK 21 behavior |
+|--------|---------------------|
+| Default capacity and load factor | 16 slots when first allocated, load factor 0.75 |
+| Usual resize threshold | 16 × 0.75 = 12. A 13th distinct mapping normally triggers growth |
+| `TREEIFY_THRESHOLD = 8` | On the ordinary `put` path, adding to a list already holding eight entries can request treeification |
+| `MIN_TREEIFY_CAPACITY = 64` | Below 64 buckets, that request triggers resizing instead |
+| `UNTREEIFY_THRESHOLD = 6` | During a resize split, a small tree partition of six or fewer can become a list again |
 
-equals()
+The default load factor of `0.75` balances unused space against longer searches in crowded buckets. A smaller load factor generally trades more space for fewer collisions.
 
-false
+These numbers describe OpenJDK internals. Avoid memorizing a rule that every eighth insert creates a tree or every sixth removal converts one back. Direct removal can also depend on the tree's shape.
 
-        │
-        ▼
+### Performance
 
-CollisionKey(2)
+| Operation | Typical cost | Reason |
+|-----------|--------------|--------|
+| `get()` / `containsKey()` | O(1) average | Search a selected bucket |
+| `put()` | Amortized O(1) average | Occasional growth redistributes entries |
+| Search a long list of `m` collisions | O(m) | May scan the entire list |
+| Search an ordered tree bin | O(log m) when comparisons direct the search | Balanced paths. Equal hashes with indistinguishable ordering can require more searching |
+| Full traversal | O(capacity + size) | Visit the table and the entries |
 
-equals()
-
-true
-
-        │
-        ▼
-
-Return
-
-Python
-```
-
----
-
-# Why Force `hashCode()` to Return `1`?
-
-Normally,
-
-```java
-hashCode()
-```
-
-generates different hash codes for different objects.
-
-For learning purposes, we intentionally write
-
-```java
-@Override
-public int hashCode() {
-
-    return 1;
-
-}
-```
-
-so that
-
-```text
-Every object
-
-↓
-
-Same Bucket
-
-↓
-
-Collision Happens
-```
+## Fail-Fast Iteration
 
-This makes it easy to understand how HashMap resolves collisions.
+OpenJDK tracks structural changes using an internal modification count. An iterator can throw `ConcurrentModificationException` if you add or remove a mapping directly while iterating. This is a best-effort bug check, even on a single thread.
 
----
+Use `iterator.remove()` after `next()` when supported, or write `map.entrySet().removeIf(e -> e.getValue() == null)` for a mutable map.
 
-# Interview Points
+**Quick revision** — Hashing narrows the search. Equality identifies the key. A collision can add a new entry. A duplicate key updates the existing value.
 
-- Different keys **can have the same hash code**.
-- This situation is called a **Hash Collision**.
-- HashMap stores all collided entries in the **same bucket**.
-- `hashCode()` finds the bucket.
-- `equals()` identifies the correct key inside that bucket.
-- If `equals()` returns `true`, the value is replaced (during `put()`) or returned (during `get()`).
-- If `equals()` returns `false`, HashMap continues checking the next entry in the same bucket.
+[Back to Map](../About.md#hashmap) · [Run the examples](Implementation.java)

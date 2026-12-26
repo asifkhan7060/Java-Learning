@@ -5,636 +5,208 @@ import java.util.*;
 public class Implementation {
 
     public static void main(String[] args) {
+        constructorsAndBasics();
+        customKeysAndCollisions();
+        copyingAndIteration();
+        frequencyAndGrouping();
+        System.out.println("\nTwo Sum indices: " + Arrays.toString(twoSum(new int[]{3, 2, 4}, 6)));
+        System.out.println("Repeated number: " + Arrays.toString(twoSum(new int[]{3, 3}, 6)));
+    }
 
-        /*
-         * ==========================================================
-         *              Methods Inherited from Map
-         * ==========================================================
-         */
+    // ==========================================================
+    // 1. Constructors, generic types, repeated keys and nulls
+    // ==========================================================
 
-        // Already implemented in Map topic
-
-        // put(K key, V value)
-        // putAll(Map<? extends K, ? extends V> m)
-        //
-        // get(Object key)
-        // getOrDefault(Object key, V defaultValue)
-        //
-        // remove(Object key)
-        // remove(Object key, Object value)
-        //
-        // replace(K key, V value)
-        // replace(K key, V oldValue, V newValue)
-        // replaceAll(BiFunction)
-        //
-        // containsKey(Object key)
-        // containsValue(Object value)
-        //
-        // keySet()
-        // values()
-        // entrySet()
-        //
-        // size()
-        // isEmpty()
-        // clear()
-        //
-        // equals(Object o)
-        // hashCode()
-        //
-        // forEach(BiConsumer)
-        // compute()
-        // computeIfAbsent()
-        // computeIfPresent()
-        // merge()
-
-
-        /*
-         * ==========================================================
-         *              Basic HashMap Implementation
-         * ==========================================================
-         */
-
-        // ---------------------------------------------------------
-        // Raw Type (Without Type Safety)
-        // ---------------------------------------------------------
-
-        // Avoid Raw Types in production code.
-
-        HashMap<Object, Object> rawMap =
-                new HashMap<>(); // or HashMap rawMap = new HashMap<>();
-
-        rawMap.put(101, "Java");
-        rawMap.put("Course", "Spring Boot");
-        rawMap.put(true, 99.99);
-
-        System.out.println("Raw HashMap");
-
-        System.out.println(rawMap);
-
-        System.out.println();
-
-        // ---------------------------------------------------------
-        // Generics
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> students =
-                new HashMap<>();
-
+    private static void constructorsAndBasics() {
+        HashMap<Integer, String> students = new HashMap<>();
+        HashMap<Integer, String> capacity = new HashMap<>(32);
+        HashMap<Integer, String> factor = new HashMap<>(32, 0.75f);
         students.put(101, "Rudra");
         students.put(102, "Haya");
-        students.put(103, "Arman");
+        students.put(103, "Rudra"); // Duplicate values are fine
+        HashMap<Integer, String> copy = new HashMap<>(students);
+        System.out.println("Copy: " + copy); // No promised iteration order
+        System.out.println("Initial sizes: " + capacity.size() + ", " + factor.size()); // 0, 0
 
-        System.out.println("HashMap with Generics");
+        HashMap<Integer, String> planned = HashMap.newHashMap(100); // Expected mappings
+        planned.putAll(students);
+        System.out.println("Stored mappings: " + planned.size()); // 3
+        System.out.println("Old name: " + students.put(101, "Arman")); // Rudra
+        students.put(null, "Java");
+        students.put(null, "Spring");  // Replaces the only null key
+        students.put(104, null);
+        students.put(105, null);
+        System.out.println("Null key now holds: " + students.get(null)); // Spring
+        System.out.println("Size: " + students.size()); // 6
 
-        System.out.println(students);
+        // A raw HashMap loses generic checks. Use Object explicitly for mixed data.
+        Map<Object, Object> mixed = new HashMap<>();
+        mixed.put(101, "Java");
+        mixed.put("Score", 99);
+        System.out.println("Mixed types: " + mixed);
+    }
 
-        /*
-         * Generic Types : It Provides Compile-Time Type Safety.
-         */
+    // ==========================================================
+    // 2. Run alongside Buckets-Class.md
+    // ==========================================================
 
-        // ---------------------------------------------------------
-        // Duplicate Key Demonstration
-        // ---------------------------------------------------------
+    private static void customKeysAndCollisions() {
+        System.out.println("\nEmployee keys");
+        Map<PlainKey, String> plain = new HashMap<>();
+        PlainKey a = new PlainKey(101, "Rudra");
+        PlainKey b = new PlainKey(101, "Rudra");
+        plain.put(a, "Developer");
+        System.out.println("Without overrides: " + plain.get(b)); // null
 
-        HashMap<Integer, String> duplicateKey =
-                new HashMap<>();
+        Map<EmployeeKey, String> roles = new HashMap<>();
+        EmployeeKey employee1 = new EmployeeKey(101, "Rudra");
+        EmployeeKey employee2 = new EmployeeKey(101, "Rudra");
+        roles.put(employee1, "Developer");
+        System.out.println("Same object? " + (employee1 == employee2)); // false
+        System.out.println("Equal keys? " + employee1.equals(employee2)); // true
+        System.out.println("With overrides: " + roles.get(employee2)); // Developer
+        roles.put(employee2, "Lead");
+        System.out.println("Updated role: " + roles.get(employee1) + ", size=" + roles.size());
 
-        duplicateKey.put(1, "Java");
-        duplicateKey.put(2, "Python");
-        duplicateKey.put(1, "Spring"); // Overwrites the previous value
+        Map<CollisionKey, String> collisions = new HashMap<>();
+        collisions.put(new CollisionKey(1), "Java");
+        collisions.put(new CollisionKey(2), "Python");
+        collisions.put(new CollisionKey(3), "Spring");
+        System.out.println("Before replacing ID 2: " + collisions);
+        collisions.put(new CollisionKey(2), "Go");
+        System.out.println("ID 2: " + collisions.get(new CollisionKey(2))); // Go
+        System.out.println("ID 4: " + collisions.get(new CollisionKey(4))); // null
+        System.out.println("Distinct IDs: " + collisions.size()); // 3
+    }
 
-        System.out.println("\nDuplicate Key");
+    // ==========================================================
+    // 3. Shallow copy and fail-fast traversal
+    // ==========================================================
 
-        System.out.println(duplicateKey);
-
-        /*
-         * Output : {1=Spring, 2=Python}
-         * Existing value gets replaced.
-         */
-
-
-        // ---------------------------------------------------------
-        // Duplicate Value Demonstration
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> duplicateValue =
-                new HashMap<>();
-
-        duplicateValue.put(1, "Java");
-
-        duplicateValue.put(2, "Java");
-
-        duplicateValue.put(3, "Java");
-
-        System.out.println("\nDuplicate Value");
-
-        System.out.println(duplicateValue);
-
-        /*
-         * Duplicate Values are allowed.
-         */
-
-        // ---------------------------------------------------------
-        // Null Key Replacement
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> nullReplace =
-                new HashMap<>();
-
-        nullReplace.put(null, "Java");
-
-        nullReplace.put(null, "Spring"); // value gets overwrite
-
-        System.out.println("\nNull Key Replacement");
-
-        System.out.println(nullReplace);
-
-        /*
-         * Output : {null=Spring}
-         * One null allowed
-         * Existing Null Key gets replaced.
-         */
-
-        // ---------------------------------------------------------
-        // Null Value Demonstration
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> nullValue =
-                new HashMap<>();
-
-        nullValue.put(1, null);
-
-        nullValue.put(2, null);
-
-        nullValue.put(3, "Spring");
-
-        System.out.println("\nNull Values");
-
-        System.out.println(nullValue);
-
-        /*
-         * One or Multiple Null Values are allowed.
-         */
-
-        // ---------------------------------------------------------
-        // Working with Custom Class
-        // ---------------------------------------------------------
-
-        HashMap<Integer, Employee> employees =
-                new HashMap<>();
-
+    private static void copyingAndIteration() {
+        HashMap<Integer, Employee> employees = new HashMap<>();
         employees.put(101, new Employee("Rudra", 90000));
-
         employees.put(102, new Employee("Haya", 85000));
 
-        employees.put(103, new Employee("Arman", 92000));
+        @SuppressWarnings("unchecked") // HashMap.clone() returns Object.
+        HashMap<Integer, Employee> cloned = (HashMap<Integer, Employee>) employees.clone();
+        cloned.remove(102);            // Separate table
+        cloned.get(101).name = "Aman"; // Shared value
+        System.out.println("\nOriginal name: " + employees.get(101).name); // Aman
+        System.out.println("Original still has 102: " + employees.containsKey(102));
+        employees.forEach((id, person) -> System.out.println(id + " -> " + person));
 
-        System.out.println("\nCustom Class");
+        Iterator<Integer> iterator = employees.keySet().iterator();
+        iterator.next();
+        employees.put(103, new Employee("Arman", 92000)); // Deliberate structural change
+        try {
+            iterator.next(); // Best-effort detection in a fail-fast iterator
+        } catch (ConcurrentModificationException expected) {
+            System.out.println("Iterator detected an external structural change.");
+        }
+        employees.entrySet().removeIf(e -> e.getValue().salary < 90000);
+        System.out.println("After removeIf: " + employees);
+    }
 
-        for (Map.Entry<Integer, Employee> entry : employees.entrySet()) {
+    // ==========================================================
+    // 4. DSA patterns — count, scan, group
+    // ==========================================================
 
-            System.out.println("Key :"+entry.getKey());
-            System.out.println("Value :"+entry.getValue());
-            System.out.println("Name of Value :"+entry.getValue().name);
-            System.out.println("Overall Entry :"+entry);
-
+    private static void frequencyAndGrouping() {
+        String word = "level";
+        Map<Character, Integer> count = new HashMap<>();
+        for (char ch : word.toCharArray()) {
+            count.put(ch, count.getOrDefault(ch, 0) + 1);
+            // Equivalent update: count.merge(ch, 1, Integer::sum);
+        }
+        System.out.println("\nFrequency of e: " + count.get('e')); // 2
+        // Scan the input again to preserve its original order.
+        for (char ch : word.toCharArray()) {
+            if (count.get(ch) == 1) {
+                System.out.println("First unique: " + ch); // v
+                break;
+            }
         }
 
-        /*
-         * ==========================================================
-         *                    Constructors
-         * ==========================================================
-         */
-
-        // ---------------------------------------------------------
-        // HashMap()
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> map1 =
-                new HashMap<>();
-
-        map1.put(101, "Java");
-        map1.put(102, "Python");
-        map1.put(103, "Spring");
-
-        System.out.println("\nHashMap()");
-
-        System.out.println(map1);
-
-        /*
-         * Creates an empty HashMap.
-         * Default Constructor.
-         * Default Capacity : 16
-         * Default Load Factor : 75
-         */
-
-        // ---------------------------------------------------------
-        // HashMap(int initialCapacity)
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> map2 =
-                new HashMap<>(100);
-
-        map2.put(1, "Apple");
-        map2.put(2, "Banana");
-        map2.put(3, "Mango");
-
-        System.out.println("\nHashMap(int initialCapacity)");
-
-        System.out.println(map2);
-
-        /*
-         * Specifies the initial capacity.
-         * Useful when approximate number of entries is already known.
-         * Reduces resizing.
-         */
-
-        // ---------------------------------------------------------
-        // HashMap(int initialCapacity,
-        //         float loadFactor)
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> map3 =
-                new HashMap<>(64, 0.75f);
-
-        map3.put(10, "HTML");
-        map3.put(20, "CSS");
-        map3.put(30, "JavaScript");
-
-        System.out.println(
-                "\nHashMap(int,float)");
-
-        System.out.println(map3);
-
-        /*
-         * Allows custom Load Factor.
-         * Default value 0.75 is recommended.
-         */
-
-        // ---------------------------------------------------------
-        // HashMap(Map)
-        // ---------------------------------------------------------
-
-        HashMap<Integer, String> original =
-                new HashMap<>();
-
-        original.put(1, "Docker");
-        original.put(2, "Kubernetes");
-        original.put(3, "AWS");
-
-        HashMap<Integer, String> map4 =
-                new HashMap<>(original);
-
-        System.out.println("\nHashMap(Map)");
-
-        System.out.println("Original");
-
-        System.out.println(original);
-
-        System.out.println("\nCopied");
-
-        System.out.println(map4);
-
-        /*
-         * Copies all mappings from another Map.
-         * Original Map remains unchanged.
-         */
-
-
-        /*
-         * ==========================================================
-         *                      clone()
-         * ==========================================================
-         */
-
-        HashMap<Integer, String> languageMap =
-                new HashMap<>();
-
-        languageMap.put(1, "Java");
-        languageMap.put(2, "Python");
-        languageMap.put(3, "Spring");
-
-        System.out.println("\nclone()");
-
-        @SuppressWarnings("unchecked")
-
-        HashMap<Integer, String> clonedMap = (HashMap<Integer, String>) languageMap.clone();
-
-        System.out.println("Original");
-
-        System.out.println(languageMap);
-
-        System.out.println("\nClone");
-
-        System.out.println(clonedMap);
-
-        clonedMap.put(4, "Go");
-
-        System.out.println("\nAfter Modifying Clone");
-
-        System.out.println("Original");
-
-        System.out.println(languageMap);
-
-        System.out.println("\nClone");
-
-        System.out.println(clonedMap);
-
-        /*
-         * clone() : Creates a Shallow Copy.
-         */
-
-        /*
-         * ==================================================================================
-         *  equals() and hashCode() - refer Buckets-Class.md for internal explanation
-         * ==================================================================================
-         */
-
-        HashMap<EmployeeKey, String> employeeDemo =
-                new HashMap<>();
-
-        EmployeeKey employee1 =
-                new EmployeeKey(101, "Rudra");
-
-        EmployeeKey employee2 =
-                new EmployeeKey(101, "Rudra");
-
-        employeeDemo.put(employee1, "Developer");
-
-        System.out.println("\nequals() & hashCode()");
-
-        System.out.println(
-                employeeDemo.get(employee2)
-        );
-
-        /*
-         * If equals() and
-         * hashCode() are
-         * correctly overridden,
-         *
-         * Output
-         *
-         * Developer
-         *
-         * Otherwise
-         *
-         * null
-         */
-
-
-        /*
-         * =========================================================================
-         *     Hash Collision - refer Buckets-Class.md for internal explanation
-         * =========================================================================
-         */
-
-        HashMap<CollisionKey, String> collisionDemo =
-                new HashMap<>();
-
-        collisionDemo.put(new CollisionKey(1), "Java"); // Key: new CollisionKey(1)  Value: "Java"
-
-        collisionDemo.put(new CollisionKey(2), "Python");
-
-        collisionDemo.put(new CollisionKey(3), "Spring");
-
-        System.out.println("\nHash Collision");
-
-        System.out.println(collisionDemo);
-
-        /*
-         * All CollisionKey objects return the same hashCode().
-         *
-         * Therefore,
-         * all entries
-         * are stored
-         * inside the
-         * same bucket.
-         */
-
-
-        /*
-         * ==========================================================
-         *                Separate Chaining
-         * ==========================================================
-         */
-
-        /*
-         * ==========================================================
-         * Optimized Overrides
-         * ==========================================================
-         *
-         * Already covered in Map Implementation.java
-         *
-         * ✓ forEach()
-         * ✓ replaceAll()
-         * ✓ compute()
-         * ✓ computeIfAbsent()
-         * ✓ computeIfPresent()
-         * ✓ merge()
-         */
-
-        /*
-         * ==========================================================
-         *             Fail-Fast Iterator
-         * ==========================================================
-         */
-
-        /*
-        Why is it called Fail-Fast?
-        Because Java fails immediately when it detects that the collection has been modified while iterating.
-        Instead of giving incorrect results, it throws an exception as soon as possible
-         */
-
-        HashMap<Integer, String> failFast =
-                new HashMap<>();
-
-        failFast.put(1, "Java");
-        failFast.put(2, "Python");
-        failFast.put(3, "Spring");
-
-        System.out.println("\nFail-Fast Iterator");
-
-        Iterator<Map.Entry<Integer, String>> itr =
-                failFast.entrySet().iterator();
-
-        System.out.println(itr.next());
-
-        failFast.put(4, "Docker");
-
-//      System.out.println(itr.next());
-
-        /*
-         * Uncommenting the
-         * above statement
-         * throws
-         *
-         * ConcurrentModificationException
-         *
-         * because HashMap
-         * iterators are
-         * Fail-Fast.
-         */
-
-        /*
-         * ==========================================================
-         *             Methods Not Covered Yet
-         * ==========================================================
-         */
-
-        /*
-         * Internal JDK Methods
-         *
-         * hash()
-         *
-         * resize()
-         *
-         * treeifyBin()
-         *
-         * untreeify()
-         *
-         * putVal()
-         *
-         * removeNode()
-         *
-         * newNode()
-         *
-         * replacementNode()
-         *
-         * afterNodeAccess()
-         *
-         * afterNodeInsertion()
-         */
-
-        /*
-         * ==========================================================
-         *      Methods Inherited from Object - covered previous
-         * ==========================================================
-         */
-
-        System.out.println(
-                "\nHashMap Implementation Completed.");
-
+        Map<Integer, List<String>> groups = new HashMap<>();
+        for (String item : List.of("Java", "Go", "Rust", "SQL")) {
+            groups.computeIfAbsent(item.length(), length -> new ArrayList<>()).add(item);
+        }
+        System.out.println("Length 4: " + groups.get(4)); // [Java, Rust]
     }
 
-}
-
-/*
- * ==========================================================
- *                 Custom Classes
- * ==========================================================
- */
-
-class Employee {
-
-    String name;
-    double salary;
-
-    Employee(String name, double salary) {
-
-        this.name = name;
-        this.salary = salary;
-
+    // 5. Two Sum — return two different indices or an empty array.
+    // Expected O(n) time and O(n) extra space.
+    public static int[] twoSum(int[] numbers, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        for (int i = 0; i < numbers.length; i++) {
+            long needed = (long) target - numbers[i]; // Avoid int overflow
+            if (needed >= Integer.MIN_VALUE && needed <= Integer.MAX_VALUE) {
+                Integer earlier = seen.get((int) needed);
+                if (earlier != null) return new int[]{earlier, i};
+            }
+            seen.putIfAbsent(numbers[i], i); // Look first, then remember the index
+        }
+        return new int[0];
     }
 
-    @Override
-    public String toString() {
+    // ----------------------------------------------------------
+    // Helper classes used above
+    // ----------------------------------------------------------
 
-        return "Employee{" +
-                "name='" + name + '\'' +
-                ", salary=" + salary +
-                '}';
+    private static final class PlainKey {
+        final int id;
+        final String name;
 
+        PlainKey(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+        // Inherits Object.equals() and Object.hashCode().
     }
 
-}
+    private static final class EmployeeKey {
+        final int id;
+        final String name;
 
+        EmployeeKey(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
 
-/*
- * Demonstrates proper
- * equals() and hashCode().
- */
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (!(obj instanceof EmployeeKey other)) return false;
+            return id == other.id && Objects.equals(name, other.name);
+        }
 
-class EmployeeKey {
-
-    int id;
-    String name;
-
-    EmployeeKey(int id, String name) {
-
-        this.id = id;
-        this.name = name;
-
+        @Override
+        public int hashCode() {
+            return Objects.hash(id, name);
+        }
     }
 
-    @Override
-    public boolean equals(Object obj) {
-
-        if (this == obj)
-            return true;
-
-        if (!(obj instanceof EmployeeKey))
-            return false;
-
-        EmployeeKey other =
-                (EmployeeKey) obj;
-
-        return id == other.id && Objects.equals(name, other.name);
-
+    private record CollisionKey(int id) {
+        @Override
+        public int hashCode() {
+            return 1; // Force collisions for this demonstration only.
+        }
+        // The record's generated equals() compares id.
     }
 
-    @Override
-    public int hashCode() {
+    private static final class Employee {
+        String name;
+        final int salary;
 
-        return Objects.hash(id, name);
+        Employee(String name, int salary) {
+            this.name = name;
+            this.salary = salary;
+        }
 
+        @Override
+        public String toString() {
+            return name + " (" + salary + ")";
+        }
     }
-
-}
-
-
-/*
- * Used to demonstrate
- * Hash Collisions.
- */
-
-class CollisionKey {
-
-    int id;
-
-    CollisionKey(int id) {
-
-        this.id = id;
-
-    }
-
-    @Override
-    public int hashCode() {
-
-        return 1;
-
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-
-        if (this == obj)
-            return true;
-
-        if (!(obj instanceof CollisionKey))
-            return false;
-
-        CollisionKey other =
-                (CollisionKey) obj;
-
-        return id == other.id;
-
-    }
-
-    @Override
-    public String toString() {
-
-        return "Key-" + id;
-
-    }
-
 }
