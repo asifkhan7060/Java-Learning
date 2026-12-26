@@ -8,7 +8,7 @@ public class Implementation {
 
     public static void main(String[] args) {
 
-        /*
+        /**
          * ==========================================================
          *                 ARRAYDEQUE CONSTRUCTORS
          * ==========================================================
@@ -22,7 +22,7 @@ public class Implementation {
         System.out.println("Expected size: " + expectedSizeDeque);
         System.out.println("Copied: " + copiedDeque);
 
-        /*
+        /**
          * ==========================================================
          *                   ARRAYDEQUE AS QUEUE
          * ==========================================================
@@ -38,7 +38,7 @@ public class Implementation {
         System.out.println("Processed: " + queue.poll());
         System.out.println("Remaining: " + queue);
 
-        /*
+        /**
          * ==========================================================
          *                   ARRAYDEQUE AS DEQUE
          * ==========================================================
@@ -55,7 +55,7 @@ public class Implementation {
         System.out.println("Remove rear: " + deque.removeLast());   // 40
         System.out.println("Remaining: " + deque);                 // [20, 30]
 
-        /*
+        /**
          * ==========================================================
          *                   ARRAYDEQUE AS STACK
          * ==========================================================
@@ -69,7 +69,7 @@ public class Implementation {
         System.out.println("\nStack: " + stack);
         System.out.println("Pop: " + stack.pop()); // Deque
 
-        /*
+        /**
          * IMPORTANT:
          * - ArrayDeque allows duplicates but rejects null.
          * - It does not support index-based access.

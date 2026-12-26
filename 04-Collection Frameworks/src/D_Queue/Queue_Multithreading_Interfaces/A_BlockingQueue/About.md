@@ -1,160 +1,188 @@
 # Java BlockingQueue Interface
 
-> **Scope** — Study this after `Thread`, `Runnable`, synchronization and basic thread coordination. Learn the producer–consumer pattern once, then compare `ArrayBlockingQueue` and `LinkedBlockingQueue`.
+> **Scope** — Learn how a producer and a consumer share work using **BlockingQueue**, **ArrayBlockingQueue** and **LinkedBlockingQueue**. Start here after `Thread`, `Runnable`, synchronization and basic thread communication.
+>
+> The examples use `java.util.*` and `java.util.concurrent.*`. Snippets with waiting methods assume `main` declares `throws InterruptedException`.
 
 ## What is BlockingQueue?
 
-`BlockingQueue<E>` extends `Queue<E>`. It adds methods that can **wait for space or for an available element**.
+`BlockingQueue<E>` extends `Queue<E>`. It adds methods that let a thread **wait for an element** or **wait for space**.
 
 ```java
 public interface BlockingQueue<E> extends Queue<E>
 ```
 
-A **producer** creates work. A **consumer** takes work from the queue. For example, a website accepts file uploads and a background worker processes them.
+A **producer** adds work. A **consumer** takes work. The queue holds the items between these two steps.
 
-```text
-Producer                FIFO buffer (capacity 2)             Consumer
-submit job  ── put() ──► [ Job B ] [ Job A ] ── take() ──► process job
-                           tail      head
+### Why Do We Need BlockingQueue?
 
-When full, put() waits for space.
-When empty, take() waits for a job.
-```
+Imagine a printer with room for two waiting documents. A student sends three documents before the printer picks up the first one.
 
-### Why Do We Need It?
+| Step | Operation | Waiting documents | Result |
+|------|-----------|-------------------|--------|
+| 1 | `put("Report")` | `[Report]` | One slot remains |
+| 2 | `put("Invoice")` | `[Report, Invoice]` | Both slots are full |
+| 3 | `put("Resume")` | `[Report, Invoice]` | The producer waits |
+| 4 | Another thread calls `take()` | `[Invoice]` | The printer receives `Report` |
+| 5 | The pending `put()` completes | `[Invoice, Resume]` | The producer can continue |
 
-A worker repeatedly calling `poll()` on an empty queue can waste CPU time. Calling `take()` lets it wait until work arrives. A bounded queue also gives **back-pressure**. When workers fall behind, `put()` makes producers wait for free space. The queue handles this coordination without manual `wait()` and `notify()` calls.
+When the queue is empty, the printer can call `take()` and wait for the next document. The queue handles the waiting and wake-up logic that we would otherwise need to write with `wait()` and `notify()`.
+
+> **Backpressure** means a full buffer can slow down a faster producer. Here, the third `put()` waits until the printer frees a slot.
 
 ### Hierarchy
 
 ```text
 Collection → Queue → BlockingQueue
-                     ├── ArrayBlockingQueue
-                     ├── LinkedBlockingQueue
-                     ├── PriorityBlockingQueue
-                     ├── DelayQueue
-                     ├── SynchronousQueue
-                     ├── BlockingDeque → LinkedBlockingDeque
-                     └── TransferQueue → LinkedTransferQueue
+                         ├── ArrayBlockingQueue
+                         └── LinkedBlockingQueue
 ```
 
-`BlockingDeque` also extends `Deque`. The last five branches have their own examples in [Z_Last_Priority](../Z_Last_Priority/About.md).
+These are the two FIFO implementations in this folder. The [specialized queues](../Z_Last_Priority/About.md) also support blocking operations. Their ordering or handoff rules differ.
+
+### Main Characteristics
+
+- Individual queue operations are **thread-safe**.
+- `null` elements are rejected. An unsuccessful `poll()` can therefore return `null` unambiguously.
+- Capacity depends on the implementation and constructor.
+- The method you call decides whether the thread waits, times out or receives an immediate result.
+- Both classes here use **FIFO**. A `PriorityBlockingQueue` selects by priority.
+
+## BlockingQueue Implementations — Quick Comparison
+
+| Feature | **ArrayBlockingQueue** | **LinkedBlockingQueue** |
+|---------|:----------------------:|:-----------------------:|
+| Internal structure | Fixed-size circular array | Linked nodes |
+| Capacity | Required | Optional |
+| Default limit | No default constructor | `Integer.MAX_VALUE` |
+| Ordering | FIFO | FIFO |
+| Duplicates | ✅ | ✅ |
+| Allows `null` | ❌ | ❌ |
+| Thread-safe | ✅ | ✅ |
+| Fairness constructor | ✅ | ❌ |
+| Insert / remove at queue ends | O(1) | O(1) |
+| `contains(o)` / `remove(o)` | O(n) | O(n) |
+
+> These costs describe the data structure. A thread can spend additional time waiting for a lock, an element or a free slot.
 
 ## Core BlockingQueue Methods
 
-**One problem, four choices.** What should happen when a bounded FIFO queue cannot perform an operation immediately?
+### Inherited from Queue
 
-| Operation | Throw an exception | Return a special value | Wait | Wait up to a limit |
-|---|---|---|---|---|
-| Insert when full | `add(e)` | `offer(e)` → `false` | `put(e)` | `offer(e, t, unit)` → `false` on timeout |
-| Remove when empty | `remove()` | `poll()` → `null` | `take()` | `poll(t, unit)` → `null` on timeout |
-| Read when empty | `element()` | `peek()` → `null` | — | — |
+`add(e)`, `offer(e)`, `remove()`, `poll()`, `element()` and `peek()` still work. The new choices are **waiting** and **waiting up to a time limit**.
 
-- `add(e)` on a full bounded queue throws `IllegalStateException`. `remove()` and `element()` on an empty FIFO queue throw `NoSuchElementException`.
-- `put()`, `take()` and the timed methods can throw `InterruptedException`. Handle it or declare it on the calling method.
-- These queues are thread-safe, allow duplicate entries and reject `null`. A queue may be bounded or effectively unbounded. Ordering depends on the implementation.
+| If the operation cannot proceed | Insert into a full queue | Remove from an empty queue | Examine an empty queue |
+|---------------------------------|--------------------------|----------------------------|------------------------|
+| Throw an exception | `add(e)` | `remove()` | `element()` |
+| Return a special value | `offer(e) → false` | `poll() → null` | `peek() → null` |
+| Wait until possible | `put(e)` | `take()` | — |
+| Wait up to a limit | `offer(e, time, unit)` | `poll(time, unit)` | — |
 
-| Other method | Purpose |
-|---|---|
-| `remainingCapacity()` | Reports how many more items could fit right now. Another thread may use those slots. |
-| `drainTo(target)` | Moves available elements into another collection and returns the number moved. |
-| `drainTo(target, max)` | Moves at most `max` available elements. Useful for batch processing. |
+A full bounded queue causes `add(e)` to throw `IllegalStateException`. On an empty queue, `remove()` and `element()` throw `NoSuchElementException`.
 
-### Dry Run with Capacity 2
+### BlockingQueue-Specific Methods
+
+| Method | Purpose |
+|--------|---------|
+| `put(e)` | Insert when space is available |
+| `take()` | Wait for and remove the next available item |
+| `offer(e, time, unit)` | Return `false` if the time runs out before insertion |
+| `poll(time, unit)` | Return `null` if the time runs out before removal |
+| `remainingCapacity()` | Check the current number of free slots |
+| `drainTo(c)` | Move available items to another collection and return the count |
+| `drainTo(c, max)` | Move at most `max` available items |
 
 ```java
-BlockingQueue<Integer> nums = new ArrayBlockingQueue<>(2);
+BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(2);
 
-nums.put(10);                          // [10]
-nums.put(20);                          // [10, 20]
-System.out.println(nums.offer(30));    // false
-System.out.println(nums.take());       // 10
-System.out.println(nums.offer(30));    // true
-System.out.println(nums);              // [20, 30]
+queue.put(10);
+queue.put(20);
+boolean added = queue.offer(30, 50, TimeUnit.MILLISECONDS); // false
+int first = queue.take();                                   // 10
+queue.put(30);                                              // [20, 30]
 ```
 
-If the third insertion used `put(30)`, this single thread would wait before reaching `take()`. Another thread would have to free a slot or interrupt it.
+In this single-threaded example, replacing the timed `offer()` with `put(30)` would leave that thread waiting before it could reach `take()`.
 
-> **Reference type** — `Queue<Integer> q = new ArrayBlockingQueue<>(2);` exposes the ordinary queue methods. Use `BlockingQueue<Integer>` to call `put()`, `take()` and the timed methods.
+> **Reference type** — `Queue<Integer>` exposes `offer()` and `poll()`. Declare `BlockingQueue<Integer>` when you also need `put()`, `take()` or the timed methods.
 
----
+## ArrayBlockingQueue
 
-## Implementations — Quick Comparison
+### Overview
 
-| Feature | [`ArrayBlockingQueue`](#arrayblockingqueue) | [`LinkedBlockingQueue`](#linkedblockingqueue) |
-|---|---|---|
-| Internal structure | Fixed circular array | Linked nodes |
-| Capacity | Required at creation | Optional. Defaults to `Integer.MAX_VALUE` |
-| Storage | Allocates slots up front | Allocates a node for each insertion |
-| Order | FIFO | FIFO |
-| Fairness setting | Optional | No constructor flag |
-| Best fit | Predictable buffer size | Allocate nodes as the backlog grows |
+`ArrayBlockingQueue` stores items in a **fixed-size array**. Choose it when you know how many tasks may wait at once.
 
-### ArrayBlockingQueue
+### Characteristics and Internal Working
 
-A fixed array reuses empty slots. Removing the head frees a slot for the next insertion. The array never grows.
+- The read and write positions wrap around the array. Removing an item frees a slot for reuse.
+- The array keeps its original capacity. The number of stored items changes.
+- Fair mode gives waiting threads access in FIFO order. The elements follow FIFO in either mode.
+
+### ArrayBlockingQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `ArrayBlockingQueue(int capacity)` | `new ArrayBlockingQueue<>(3)` | Three slots, default fairness policy |
+| `ArrayBlockingQueue(int capacity, boolean fair)` | `new ArrayBlockingQueue<>(3, true)` | Order waiting threads fairly |
+| `ArrayBlockingQueue(int capacity, boolean fair, Collection<? extends E> c)` | `new ArrayBlockingQueue<>(3, false, List.of(10, 20))` | Start with two items and one free slot |
+
+Capacity must be positive, and the initial collection must fit. Fair access can reduce throughput, so use it when the order of waiting threads matters.
+
+**Practice** — [ArrayBlockingQueue/Implementation.java](ArrayBlockingQueue/Implementation.java) compares a full queue, a freed slot and the fairness option.
+
+## LinkedBlockingQueue
+
+### Overview
+
+`LinkedBlockingQueue` stores each item in a **linked node**. You can set an upper limit even though the nodes are allocated as items arrive.
+
+### Characteristics and Internal Working
+
+- An insertion links a node at the tail. A removal takes the item at the head.
+- The no-argument constructor uses `Integer.MAX_VALUE` as the limit. It does not allocate that many nodes at startup.
+- An explicit capacity lets a slow consumer apply backpressure to a producer using `put()`.
+
+### LinkedBlockingQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `LinkedBlockingQueue()` | `new LinkedBlockingQueue<>()` | Empty queue with the default limit |
+| `LinkedBlockingQueue(int capacity)` | `new LinkedBlockingQueue<>(2)` | Limit the queue to two items |
+| `LinkedBlockingQueue(Collection<? extends E> c)` | `new LinkedBlockingQueue<>(List.of("A", "B"))` | Copy in iteration order with the default limit |
+
+**Practice** — [LinkedBlockingQueue/Implementation.java](LinkedBlockingQueue/Implementation.java) follows `Download`, `Process` and `Upload` through a two-slot queue.
+
+## Producer-Consumer Example
+
+Run [Implementation.java](Implementation.java). The first example compares the method pairs. The second uses a producer and a consumer.
+
+1. The producer submits `Task-A` and `Task-B`, followed by a reserved `STOP` message.
+2. The consumer calls `take()` for each item and processes the two tasks in FIFO order.
+3. On receiving `STOP`, the consumer exits. The main thread calls `join()` to wait for completion.
 
 ```text
-Capacity 3     Physical slots        Logical FIFO order
-Insert 10,20,30   [10][20][30]       10 → 20 → 30
-Take 10           [  ][20][30]       20 → 30
-Insert 40         [40][20][30]       20 → 30 → 40
+Processing: Task-A
+Processing: Task-B
 ```
 
-| Constructor | Purpose |
-|---|---|
-| `ArrayBlockingQueue(capacity)` | Empty buffer with a fixed positive capacity |
-| `ArrayBlockingQueue(capacity, fair)` | Optional FIFO access for waiting threads |
-| `ArrayBlockingQueue(capacity, fair, c)` | Starts with the elements of `c`. They must fit. |
+`BlockingQueue` has no built-in `close()`. A reserved end marker works here because there is one consumer. With several consumers, plan how **each** one will stop.
 
-**Fairness** concerns waiting threads. Both fair and default queues keep the **elements** in FIFO order. Enabling fairness can reduce throughput.
+## Common Mistakes
 
-[ArrayBlockingQueue/Implementation.java](ArrayBlockingQueue/Implementation.java)
+| Mistake | Reality |
+|---------|---------|
+| Every method on a blocking queue waits | `offer(e)` and `poll()` return immediately with respect to capacity and availability |
+| `remainingCapacity() > 0` reserves a slot | Another producer can fill it. Check the result of `offer(e)` |
+| A large default limit prevents memory problems | A backlog can exhaust memory well before the limit |
+| Catching `InterruptedException` and continuing silently | Propagate the exception or restore the interrupt flag and exit the task |
 
-### LinkedBlockingQueue
+## Quick Revision
 
-Each insertion adds a node at the tail. Removing the head releases its slot in the capacity count.
+| Requirement | Choice |
+|-------------|--------|
+| Fixed-size FIFO buffer | **ArrayBlockingQueue** |
+| Linked FIFO buffer with an optional limit | **LinkedBlockingQueue** |
+| Wait for work or space | `take()` / `put()` |
+| Give up after a deadline | Timed `poll()` / `offer()` |
 
-```text
-Head → [Download] → [Process]          capacity 2
-take() returns Download
-put("Upload")
-Head → [Process]  → [Upload]           capacity 2
-```
-
-| Constructor | Purpose |
-|---|---|
-| `LinkedBlockingQueue()` | Empty queue with the default upper bound |
-| `LinkedBlockingQueue(capacity)` | Empty queue with a specified positive limit |
-| `LinkedBlockingQueue(c)` | Copies the collection in iteration order using the default upper bound |
-
-Choose an explicit limit when callers can submit work faster than workers can process it. The default limit can exhaust available memory long before the queue reaches it.
-
-[LinkedBlockingQueue/Implementation.java](LinkedBlockingQueue/Implementation.java)
-
----
-
-## Producer–Consumer Example
-
-Run [Implementation.java](Implementation.java). The example uses two threads, a two-slot buffer and a reserved `"STOP"` message.
-
-| Step | Producer | Consumer |
-|---|---|---|
-| 1 | Adds `Task-A` and `Task-B` | Calls `take()` for the next task |
-| 2 | Adds `STOP` when space is available | Processes A, then B |
-| 3 | Finishes | Reads `STOP` and exits |
-
-The exact timing can vary. FIFO ensures the consumer sees A, B and then the stop signal. `join()` lets the main thread wait for both threads to finish. With several consumers, this approach usually needs one stop signal per consumer.
-
-## Performance and Common Mistakes
-
-- For both FIFO classes, inserting at the tail and removing the head normally require **O(1)** data structure work. A search by value takes **O(n)**. Time spent waiting depends on other threads.
-- A `BlockingQueue` still supports immediate `offer()` and `poll()`. The **method** determines whether the caller waits for capacity or data.
-- Avoid checking `remainingCapacity()` before inserting. Use the return value of `offer()` to tell whether insertion succeeded.
-- `PriorityBlockingQueue` uses a heap and has no fixed capacity. Study it when the next job should depend on priority.
-
-> **Quick Revision** — Use `put()` / `take()` for waiting, `offer()` / `poll()` for immediate results, and timed overloads when the wait needs a limit.
-
-[Java 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html) — [BlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html) · [ArrayBlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html) · [LinkedBlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingQueue.html)
-
-[Back to Queue](../../About.md) · [Next — Non-blocking queues](../B_NonBlockingQueue/About.md)
+**Next** — [Non-blocking queues](../B_NonBlockingQueue/About.md) cover the case where a worker can do something else if no item is ready.

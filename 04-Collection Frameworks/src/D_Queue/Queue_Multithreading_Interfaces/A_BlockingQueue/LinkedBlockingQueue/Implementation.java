@@ -1,20 +1,24 @@
 package D_Queue.Queue_Multithreading_Interfaces.A_BlockingQueue.LinkedBlockingQueue;
 
+import java.util.List;
 import java.util.concurrent.LinkedBlockingQueue;
 
 public class Implementation {
 
     public static void main(String[] args) throws InterruptedException {
 
-        // =======================================================
-        // LinkedBlockingQueue - linked nodes and FIFO
-        // =======================================================
-        // The explicit limit controls how much work can wait in the queue.
-
         /*
          * LinkedBlockingQueue is a FIFO BlockingQueue backed by linked
          * nodes. It can be bounded by supplying a capacity.
          */
+
+        // ----------------------------------------------------------
+        // LinkedBlockingQueue() and LinkedBlockingQueue(int capacity)
+        // ----------------------------------------------------------
+
+        LinkedBlockingQueue<String> defaultQueue = new LinkedBlockingQueue<>();
+        System.out.println("Default limit: " + defaultQueue.remainingCapacity());
+        // Integer.MAX_VALUE. Nodes are allocated as elements arrive.
 
         LinkedBlockingQueue<String> queue = new LinkedBlockingQueue<>(2);
 
@@ -23,32 +27,21 @@ public class Implementation {
         System.out.println("Queue: " + queue);
         System.out.println("Remaining capacity: " + queue.remainingCapacity());
 
-        System.out.println("Take: " + queue.take());
+        System.out.println("Can upload now? " + queue.offer("Upload")); // false
+        System.out.println("Take: " + queue.take());                    // Download
         queue.put("Upload");
         System.out.println("After adding: " + queue);
 
-        /*
-         * Constructors:
-         * LinkedBlockingQueue()                         → very large default bound
-         * LinkedBlockingQueue(int capacity)             → explicit bound
-         * LinkedBlockingQueue(Collection<? extends E>)  → from collection
-         *
-         * Prefer an explicit capacity when application memory and
-         * workload should be controlled.
-         */
+        // ----------------------------------------------------------
+        // LinkedBlockingQueue(Collection c)
+        // ----------------------------------------------------------
 
-        // =======================================================
-        // Default and collection constructors
-        // =======================================================
+        LinkedBlockingQueue<String> copy =
+                new LinkedBlockingQueue<>(List.of("Download", "Process"));
+        System.out.println("\nCopied tasks: " + copy);
+        System.out.println("Can add Upload? " + copy.offer("Upload")); // true
 
-        LinkedBlockingQueue<String> empty = new LinkedBlockingQueue<>();
-        System.out.println("\nDefault remaining capacity : " + empty.remainingCapacity());
-        // Integer.MAX_VALUE is an upper bound. No large array is allocated.
-
-        LinkedBlockingQueue<String> copy = new LinkedBlockingQueue<>(queue);
-        System.out.println("Copied elements : " + copy); // [Process, Upload]
-        System.out.println("Can original accept more? " + queue.offer("Save")); // false
-        System.out.println("Can copy accept more? " + copy.offer("Save"));      // true
-        // The collection constructor copies elements, not the old capacity.
+        // The collection supplies initial items. Its size does not set a limit.
+        // Set an explicit capacity to control a growing backlog.
     }
 }

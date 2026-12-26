@@ -7,7 +7,7 @@ public class Implementation {
 
     public static void main(String[] args) {
 
-        /*
+        /**
          * ==========================================================
          *                 DEFAULT PRIORITYQUEUE
          * ==========================================================
@@ -30,7 +30,7 @@ public class Implementation {
         }
         System.out.println();
 
-        /*
+        /**
          * ==========================================================
          *                     MAX-HEAP
          * ==========================================================
@@ -52,7 +52,7 @@ public class Implementation {
         }
         System.out.println();
 
-        /*
+        /**
          * ==========================================================
          *                  CUSTOM COMPARATOR
          * ==========================================================
@@ -72,7 +72,7 @@ public class Implementation {
             System.out.println(tasks.poll());
         }
 
-        /*
+        /**
          * IMPORTANT:
          * Printing or iterating over a PriorityQueue does not guarantee
          * sorted order. Repeated poll() returns elements by priority.

@@ -1,7 +1,7 @@
 package D_Queue.Queue_Multithreading_Interfaces.A_BlockingQueue;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -32,34 +32,39 @@ public class Implementation {
         // Immediate offer does not wait when the bounded queue is full.
         System.out.println("Offer while full: " + queue.offer(30)); // false
 
-        // add() throws on the same full queue. A timed offer gives up.
+        // ----------------------------------------------------------
+        // Three ways to handle a full queue
+        // ----------------------------------------------------------
+
         try {
             queue.add(30);
         } catch (IllegalStateException full) {
-            System.out.println("add(30) while full : IllegalStateException");
+            System.out.println("add(30): IllegalStateException");
         }
-        System.out.println("Timed offer : " + queue.offer(30, 20, TimeUnit.MILLISECONDS)); // false
 
+        boolean added = queue.offer(30, 50, TimeUnit.MILLISECONDS);
+        System.out.println("Timed offer: " + added); // false
+
+        // A put(30) here would wait forever in this single-threaded part.
         // Removing an item creates space for another producer.
         System.out.println("Take: " + queue.take()); // 10
         System.out.println("Offer after take: " + queue.offer(30)); // true
 
         // Timed methods wait only up to the supplied duration.
-        System.out.println("Timed poll: " + queue.poll(1, TimeUnit.SECONDS)); // 20
+        System.out.println("Timed poll: " + queue.poll(1, TimeUnit.SECONDS));
 
-        // -----------------------------------------------------
-        // drainTo() - move work into a new collection
-        // -----------------------------------------------------
+        // ----------------------------------------------------------
+        // Take a batch, then try to read from the empty queue
+        // ----------------------------------------------------------
 
-        queue.put(40);  // [30, 40]
+        queue.put(40); // [30, 40]
         List<Integer> batch = new ArrayList<>();
-        System.out.println("Moved at most one : " + queue.drainTo(batch, 1)); // 1
-        System.out.println("First batch : " + batch);                         // [30]
-        System.out.println("Queue now : " + queue);                           // [40]
-        System.out.println("Moved the rest : " + queue.drainTo(batch));      // 1
-        System.out.println("Batch : " + batch);                               // [30, 40]
-        System.out.println("Timed poll on empty queue : "
-                + queue.poll(20, TimeUnit.MILLISECONDS));                    // null
+        int moved = queue.drainTo(batch, 1);
+        System.out.println("Moved " + moved + " item: " + batch); // [30]
+        queue.drainTo(batch);
+        System.out.println("Complete batch: " + batch);           // [30, 40]
+        System.out.println("Empty timed poll: "
+                + queue.poll(50, TimeUnit.MILLISECONDS));         // null
 
         /*
          * ==========================================================
@@ -70,18 +75,8 @@ public class Implementation {
          */
 
         BlockingQueue<String> workQueue = new ArrayBlockingQueue<>(2);
-        // Reserve one stop signal for this single consumer.
+        // Reserve STOP for shutdown. This example has one consumer.
         String stopSignal = "STOP";
-
-        Thread producer = new Thread(() -> {
-            try {
-                workQueue.put("Task-A");
-                workQueue.put("Task-B");
-                workQueue.put(stopSignal);
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            }
-        });
 
         Thread consumer = new Thread(() -> {
             try {
@@ -95,11 +90,20 @@ public class Implementation {
             } catch (InterruptedException exception) {
                 Thread.currentThread().interrupt();
             }
-        });
+        }, "Printer");
 
+        // The main thread is the producer. No sleep is needed.
         consumer.start();
-        producer.start();
-        producer.join();
-        consumer.join();
+        try {
+            workQueue.put("Task-A");
+            workQueue.put("Task-B");
+            workQueue.put(stopSignal);
+            consumer.join();
+        } finally {
+            // If the producer is interrupted, release a waiting consumer.
+            if (consumer.isAlive()) {
+                consumer.interrupt();
+            }
+        }
     }
 }

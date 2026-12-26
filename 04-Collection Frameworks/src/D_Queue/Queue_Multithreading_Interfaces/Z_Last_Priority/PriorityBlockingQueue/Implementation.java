@@ -1,16 +1,12 @@
 package D_Queue.Queue_Multithreading_Interfaces.Z_Last_Priority.PriorityBlockingQueue;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.concurrent.PriorityBlockingQueue;
 
 public class Implementation {
 
     public static void main(String[] args) throws InterruptedException {
-
-        // =======================================================
-        // PriorityBlockingQueue - natural ordering
-        // =======================================================
-        // Like PriorityQueue, the default order puts the smallest number first.
 
         /*
          * PriorityBlockingQueue is a thread-safe priority queue.
@@ -32,10 +28,9 @@ public class Implementation {
         }
         System.out.println();
 
-        // =======================================================
-        // Custom ordering with Comparator.reverseOrder()
-        // =======================================================
-        // Max-priority behavior with Comparator.
+        // ----------------------------------------------------------
+        // Max-priority behavior with Comparator
+        // ----------------------------------------------------------
         PriorityBlockingQueue<Integer> maxQueue =
                 new PriorityBlockingQueue<>(11, Comparator.reverseOrder());
         maxQueue.offer(10);
@@ -44,6 +39,19 @@ public class Implementation {
 
         System.out.println("Max-priority head: " + maxQueue.take()); // 40
 
+        // ----------------------------------------------------------
+        // Initial capacity vs a fixed limit
+        // ----------------------------------------------------------
+
+        PriorityBlockingQueue<Integer> growing = new PriorityBlockingQueue<>(1);
+        growing.put(7);
+        growing.put(2); // The initial capacity of 1 does not block this insert.
+        System.out.println("Items stored: " + growing.size()); // 2
+
+        PriorityBlockingQueue<Integer> copy =
+                new PriorityBlockingQueue<>(List.of(30, 10, 10));
+        System.out.println("First two: " + copy.take() + ", " + copy.take()); // 10, 10
+
         /*
          * IMPORTANT:
          * - It does not have a fixed capacity limit like ArrayBlockingQueue.
@@ -51,20 +59,5 @@ public class Implementation {
          * - take() waits while the queue is empty.
          * - Iterator order is not guaranteed to be priority order.
          */
-
-        // =======================================================
-        // Initial capacity and collection constructors
-        // =======================================================
-
-        PriorityBlockingQueue<Integer> jobs = new PriorityBlockingQueue<>(1);
-        jobs.put(20);
-        jobs.put(10);
-        jobs.put(10); // Duplicate priorities are allowed.
-        System.out.println("\nSize after three insertions : " + jobs.size()); // 3
-
-        PriorityBlockingQueue<Integer> copy = new PriorityBlockingQueue<>(jobs);
-        System.out.println("First from copy : " + copy.poll());   // 10
-        System.out.println("Second from copy : " + copy.poll());  // 10
-        System.out.println("Original size : " + jobs.size());     // 3
     }
 }

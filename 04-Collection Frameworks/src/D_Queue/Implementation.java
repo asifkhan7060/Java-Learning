@@ -2,14 +2,12 @@ package D_Queue;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.Deque;
-import java.util.LinkedList;
 
 public class Implementation {
 
     public static void main(String[] args) {
 
-        /*
+        /**
          * ==========================================================
          *              METHODS INHERITED FROM COLLECTION
          * ==========================================================
@@ -23,13 +21,13 @@ public class Implementation {
          * stream()          parallelStream()     spliterator()
          */
 
-        /*
+        /**
          * ==========================================================
          *                    QUEUE INTERFACE
          * ==========================================================
          * Queue defines three important method pairs:
          *
-         * add(e) / offer(e)       → Insert (at the tail for FIFO)
+         * add(e) / offer(e)       → Insert (at the tail for this FIFO example)
          * remove() / poll()       → Remove the head
          * element() / peek()      → Examine the head
          *
@@ -88,32 +86,12 @@ public class Implementation {
             System.out.println("remove(): throws NoSuchElementException");
         }
 
-        /*
+        /**
          * NOTE:
          * add() and offer() can behave differently in a capacity-
          * restricted Queue. For example, ArrayBlockingQueue may reject
          * an insertion when full. That topic is covered in the
          * Queue_Multithreading_Interfaces/A_BlockingQueue folder.
          */
-
-        // =======================================================
-        // LinkedList as Queue and Deque
-        // =======================================================
-
-        // Same object, two reference types. No extra copy is made.
-        Deque<String> documents = new LinkedList<>();
-        Queue<String> printQueue = documents;
-
-        printQueue.offer("Report");
-        printQueue.offer("Invoice");
-        printQueue.offer("Resume");
-        System.out.println("\nLinkedList as Queue : " + printQueue);
-        System.out.println("poll() : " + printQueue.poll()); // Report
-
-        // printQueue.offerFirst("Urgent"); // Queue has no offerFirst().
-        documents.offerFirst("Urgent");
-        System.out.println("After offerFirst() : " + printQueue); // [Urgent, Invoice, Resume]
-        System.out.println("pollLast() : " + documents.pollLast()); // Resume
-        System.out.println("Remaining : " + printQueue);            // [Urgent, Invoice]
     }
 }

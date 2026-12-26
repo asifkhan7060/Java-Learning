@@ -6,10 +6,9 @@ public class Implementation {
 
     public static void main(String[] args) throws InterruptedException {
 
-        // =======================================================
-        // ConcurrentLinkedQueue - FIFO
-        // =======================================================
-        // The Queue methods are inherited. There is no take() or put().
+        // ==========================================================
+        // FIFO operations inherited from Queue
+        // ==========================================================
 
         ConcurrentLinkedQueue<Integer> queue = new ConcurrentLinkedQueue<>();
 
@@ -22,10 +21,7 @@ public class Implementation {
         System.out.println("Poll: " + queue.poll());
         System.out.println("After poll: " + queue);
 
-        // =======================================================
-        // Add work from a producer thread
-        // =======================================================
-        // join() is used only to make the final print predictable.
+        // A producer can add work through the same thread-safe queue.
         Thread producer = new Thread(() -> {
             for (int i = 40; i <= 50; i += 10) {
                 queue.offer(i);
@@ -35,31 +31,40 @@ public class Implementation {
         producer.start();
         producer.join();
 
-        System.out.println("After producer: " + queue); // [20, 30, 40, 50]
+        System.out.println("After producer: " + queue);
 
-        /*
-         * Thread-safe does not mean blocking. poll() returns null
-         * immediately when no element is available.
-         */
-
-        // =======================================================
-        // Collection constructor, search and removal
-        // =======================================================
+        // ----------------------------------------------------------
+        // ConcurrentLinkedQueue(Collection c)
+        // ----------------------------------------------------------
 
         ConcurrentLinkedQueue<Integer> copy = new ConcurrentLinkedQueue<>(queue);
-        System.out.println("\nContains 40 : " + copy.contains(40)); // true
-        copy.remove(40); // remove(Object), not an index
-        copy.add(60);
-        System.out.println("Copy : " + copy); // [20, 30, 50, 60]
+        System.out.println("Copied items: " + copy);        // [20, 30, 40, 50]
+        System.out.println("Removed 30? " + copy.remove(30)); // true
+        System.out.println("Original: " + queue);            // [20, 30, 40, 50]
 
-        // Here the producer is finished. While a producer is running,
-        // null means empty at that moment, not necessarily finished.
-        Integer job;
-        System.out.print("FIFO removal : ");
-        while ((job = copy.poll()) != null) {
-            System.out.print(job + " ");
-        }
-        System.out.println("\nEmpty poll() : " + copy.poll()); // null
-        System.out.println("Original : " + queue);             // [20, 30, 40, 50]
+        // ----------------------------------------------------------
+        // Two workers try to claim one item
+        // ----------------------------------------------------------
+
+        ConcurrentLinkedQueue<Integer> work = new ConcurrentLinkedQueue<>();
+        work.offer(10);
+
+        Runnable claim = () -> {
+            // Avoid isEmpty() followed by remove(). Either worker can win.
+            Integer item = work.poll();
+            String name = Thread.currentThread().getName();
+            System.out.println(name + " received " + item);
+        };
+
+        Thread first = new Thread(claim, "Worker A");
+        Thread second = new Thread(claim, "Worker B");
+        first.start();
+        second.start();
+        first.join();
+        second.join();
+
+        // One worker receives 10. The other gets null without waiting.
+        // The worker names and print order may vary.
+        System.out.println("Empty poll: " + work.poll()); // null
     }
 }

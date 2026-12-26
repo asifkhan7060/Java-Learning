@@ -26,7 +26,7 @@ The root is the smallest element. The left and right subtrees do not need to be 
 
 ## Example — Insert Elements
 
-Insert `40`, `20`, and `10` into an empty min-heap.
+Insert `40`, `20`, `10` and `30` into an empty min-heap.
 
 ### Step 1 — Insert 40
 
@@ -56,22 +56,37 @@ The first element becomes the root.
 
 10 moves upward until the min-heap rule is restored.
 
-## What Happens During `poll()`?
+### Step 4 — Insert 30
 
-`poll()` removes the root (the smallest element). The last element is moved to the root and then moved downward until the heap rule is restored.
-
-Continue from `[10, 40, 20]`. Insert `30` at index 3. It moves above `40`, giving `[10, 30, 20, 40]`.
+The next open position is the left child of `40`. Since `30 < 40`, the new value moves up one level.
 
 ```text
-Before poll()        Move 40 to root       Sift down
-      10                    40                 20
-     /  \                  /  \               /  \
-   30    20              30    20           30    40
-  /
-40
+        10                 10
+       /  \               /  \
+     40    20     →      30    20
+    /                   /
+   30                  40
+
+Array after insertion → [10, 30, 20, 40]
 ```
 
-`poll()` returns `10`. Compare `40` with its two children. Swap with the smaller child, `20`. The remaining heap is `[20, 30, 40]`. Other insertion orders can produce other valid heaps.
+## What Happens During `poll()`?
+
+`poll()` removes `10` from the root. The last element, `40`, moves to the root. Compare it with **both** children and swap it with the smaller child, `20`. This downward movement is called **sift down**.
+
+```text
+Before poll()       Move 40 up        Sift 40 down
+
+      10                 40                 20
+     /  \               /  \               /  \
+   30    20           30    20           30    40
+  /
+ 40
+
+[10, 30, 20, 40]    [40, 30, 20]       [20, 30, 40]
+```
+
+The new head is `20`. A different insertion order can produce a different valid heap.
 
 ## Why Does Printing Not Show Sorted Order?
 

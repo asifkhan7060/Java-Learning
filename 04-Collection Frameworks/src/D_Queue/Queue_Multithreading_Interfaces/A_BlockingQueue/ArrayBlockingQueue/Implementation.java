@@ -1,20 +1,20 @@
 package D_Queue.Queue_Multithreading_Interfaces.A_BlockingQueue.ArrayBlockingQueue;
 
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 
 public class Implementation {
 
     public static void main(String[] args) {
 
-        // =======================================================
-        // ArrayBlockingQueue - fixed capacity and FIFO
-        // =======================================================
-        // Queue operations are inherited. Use offer() to test a full buffer.
-
         /*
          * ArrayBlockingQueue is a bounded FIFO BlockingQueue backed by
          * a fixed-size array. Its capacity is required at construction.
          */
+
+        // ----------------------------------------------------------
+        // ArrayBlockingQueue(int capacity)
+        // ----------------------------------------------------------
 
         ArrayBlockingQueue<Integer> queue = new ArrayBlockingQueue<>(3);
         queue.offer(10);
@@ -25,11 +25,9 @@ public class Implementation {
         System.out.println("Offer when full: " + queue.offer(40)); // false
         System.out.println("Remaining capacity: " + queue.remainingCapacity());
         System.out.println("Poll: " + queue.poll());
-        System.out.println("After poll: " + queue); // [20, 30]
-
-        // Reuse the slot that poll() freed.
-        queue.offer(40);
-        System.out.println("After wrapping around : " + queue); // [20, 30, 40]
+        System.out.println("After poll: " + queue);        // [20, 30]
+        System.out.println("Retry 40: " + queue.offer(40)); // true
+        System.out.println("After retry: " + queue);         // [20, 30, 40]
 
         /*
          * Fairness option:
@@ -43,22 +41,16 @@ public class Implementation {
         fairQueue.offer("B");
         System.out.println("Fair queue: " + fairQueue);
 
-        /*
-         * Constructors:
-         * ArrayBlockingQueue(int capacity)
-         * ArrayBlockingQueue(int capacity, boolean fair)
-         * ArrayBlockingQueue(int capacity, boolean fair,
-         *                    Collection<? extends E> collection)
-         */
+        // The flag controls waiting threads. Both queues keep items in FIFO order.
 
-        // =======================================================
-        // Constructor with capacity, fairness and initial elements
-        // =======================================================
+        // ----------------------------------------------------------
+        // ArrayBlockingQueue(int capacity, boolean fair, Collection c)
+        // ----------------------------------------------------------
 
-        ArrayBlockingQueue<Integer> copy = new ArrayBlockingQueue<>(4, true, queue);
-        copy.offer(50);
-        System.out.println("\nOriginal : " + queue); // [20, 30, 40]
-        System.out.println("Copy     : " + copy);  // [20, 30, 40, 50]
-        // The fairness flag affects waiting threads. Element order is FIFO either way.
+        ArrayBlockingQueue<Integer> copy =
+                new ArrayBlockingQueue<>(3, false, List.of(10, 20));
+        System.out.println("\nInitial elements: " + copy);           // [10, 20]
+        System.out.println("Items stored: " + copy.size());        // 2
+        System.out.println("Free slots: " + copy.remainingCapacity()); // 1
     }
 }

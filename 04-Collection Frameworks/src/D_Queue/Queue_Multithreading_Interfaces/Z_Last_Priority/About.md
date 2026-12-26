@@ -1,218 +1,217 @@
-# Specialized Blocking Queues
+# Java Specialized Blocking Queues
 
-> **Scope** — This is the common guide for `Z_Last_Priority`. Read [BlockingQueue](../A_BlockingQueue/About.md) first. Each class still has its own `Implementation.java`.
+> **Scope** — Study these five implementations after [BlockingQueue](../A_BlockingQueue/About.md) and [non-blocking queues](../B_NonBlockingQueue/About.md). Start with the behavior you need, then open the matching Java example.
+>
+> The examples use `java.util.*` and `java.util.concurrent.*`. Snippets with waiting methods assume `main` declares `throws InterruptedException`.
 
-## Why Are These Topics Last?
+## Why Do We Need Different Blocking Queues?
 
-A normal producer–consumer example covers adding work, waiting for space and taking work. Each topic below changes **one rule**. Start with the rule you need.
+A basic FIFO buffer answers **which item arrived first?** Sometimes a worker needs an urgent item, a retry whose delay has expired, or a message handed directly to it.
 
-| What changes? | Choose | Example |
-|---|---|---|
-| Which job goes first? | [`PriorityBlockingQueue`](#priorityblockingqueue) | Process critical tickets first |
-| Must a job go straight to a worker? | [`SynchronousQueue`](#synchronousqueue) | Hand a job directly to a free worker |
-| When can the job be taken? | [`DelayQueue`](#delayqueue) | Retry a failed upload after a delay |
-| Can a worker take from either end? | [`LinkedBlockingDeque`](#blockingdeque-and-linkedblockingdeque) | Process urgent work from the front |
-| Can the producer choose to wait for receipt? | [`LinkedTransferQueue`](#transferqueue-and-linkedtransferqueue) | Confirm that a worker picked up a job |
+### Quick Comparison
 
-### Hierarchy
+| Requirement | Implementation | Capacity | What can make a thread wait? |
+|-------------|----------------|----------|------------------------------|
+| [Work at either end](#blockingdeque-and-linkedblockingdeque) | **LinkedBlockingDeque** | Optional bound | Empty deque or full buffer |
+| [Retry after a delay](#delayqueue) | **DelayQueue** | Unbounded | No item has expired |
+| [Serve by priority](#priorityblockingqueue) | **PriorityBlockingQueue** | Unbounded | No item is available |
+| [Hand over directly](#synchronousqueue) | **SynchronousQueue** | Zero | No matching producer or consumer |
+| [Choose when to wait for receipt](#transferqueue-and-linkedtransferqueue) | **LinkedTransferQueue** | Unbounded | `transfer()` needs a receiver, `take()` needs an item |
 
-```text
-Queue
-└── BlockingQueue
-    ├── PriorityBlockingQueue
-    ├── SynchronousQueue
-    ├── DelayQueue
-    ├── BlockingDeque → LinkedBlockingDeque
-    └── TransferQueue → LinkedTransferQueue
-```
+All five are **thread-safe** and reject `null`. Unbounded queues can still run out of memory.
 
-`BlockingDeque` also extends `Deque`. All five implementations are thread-safe and reject `null`. Each supports immediate and waiting operations. The condition for a successful operation varies.
-
----
-
-## PriorityBlockingQueue
-
-**What is it?** A thread-safe priority queue backed by a binary heap. A consumer can wait for a job and then take the highest-priority job currently available.
-
-```java
-BlockingQueue<Integer> jobs = new PriorityBlockingQueue<>();
-jobs.put(40);
-jobs.put(10);
-jobs.put(30);
-
-System.out.println(jobs.peek());  // 10
-System.out.println(jobs.take());  // 10
-System.out.println(jobs.take());  // 30
-```
-
-### Constructors and Ordering
-
-| Constructor | Purpose |
-|---|---|
-| `PriorityBlockingQueue()` | Natural ordering, smallest first |
-| `PriorityBlockingQueue(initialCapacity)` | Sets the initial heap size. The heap can grow. |
-| `PriorityBlockingQueue(initialCapacity, comparator)` | Custom order, such as `Comparator.reverseOrder()` |
-| `PriorityBlockingQueue(c)` | Builds a queue from a collection |
-
-- **Insert** — `put(e)` has no capacity wait. The queue is logically unbounded, so available memory still matters.
-- **Remove** — `take()` waits when empty. `poll()` returns `null` when empty.
-- **Read** — `peek()` returns the head. Iteration and printing may show a different order from repeated removal.
-- **Ties** — Equal priorities do not guarantee FIFO order. Add a sequence number as a secondary comparison if arrival order matters.
-- **Performance** — Heap insertion and removal normally take O(log n). Reading the root takes O(1), excluding contention.
-
-> **Common mistake** — If a worker takes `40` before `10` arrives, the queue cannot undo that choice. Priority applies to the items still waiting.
-
-[Implementation.java](PriorityBlockingQueue/Implementation.java) · [Binary heap dry run](../../PriorityQueue/Heap.md)
-
----
-
-## SynchronousQueue
-
-**What is it?** A queue with **zero storage capacity**. An insertion succeeds when it meets a matching removal. Even a queue of capacity one behaves differently.
+### Interface Hierarchy
 
 ```text
-ArrayBlockingQueue(1)   producer → [job] → consumer can arrive later
-SynchronousQueue        producer ──job──► consumer must accept the handoff
+Queue → BlockingQueue
+             ├── BlockingDeque → LinkedBlockingDeque
+             ├── DelayQueue
+             ├── PriorityBlockingQueue
+             ├── SynchronousQueue
+             └── TransferQueue → LinkedTransferQueue
 ```
 
-### Constructors
-
-- `new SynchronousQueue<>()` uses the default policy. Waiting threads have no guaranteed access order.
-- `new SynchronousQueue<>(true)` gives waiting threads FIFO access.
-
-### Important Methods
-
-| Method | Result |
-|---|---|
-| `offer(e)` | Returns `false` if no consumer can receive the item immediately |
-| `put(e)` | Waits for a matching consumer |
-| `poll()` | Returns `null` if no producer can hand over an item immediately |
-| `take()` | Waits for a matching producer |
-| `size()` / `remainingCapacity()` | Both always return `0` |
-| `peek()` | Always returns `null` because no elements are buffered |
-
-**Use case** — Direct handoff to a worker, including thread pools configured with `SynchronousQueue`. A single thread calling `put()` and then `take()` would wait at the first call.
-
-[Implementation.java](SynchronousQueue/Implementation.java) uses a separate consumer so the calls can meet.
-
----
-
-## DelayQueue
-
-**What is it?** An unbounded blocking queue of elements implementing `Delayed`. The earliest deadline determines the head. A consumer using `take()` waits until an item is due.
-
-### Internal Working
-
-Suppose both retries are scheduled at the same instant.
-
-```text
-Time      Queue contents               Operation and result
-0 ms      A (700 ms), B (1400 ms)      peek() → A, poll() → null
-700 ms    A is due                     take() → A
-1400 ms   B is due                     take() → B
-```
-
-`size()` includes unexpired items. `peek()` can already show a task while `poll()` still returns `null`. A separate `remove(object)` call can cancel an item before it expires.
-
-### Required Methods of Delayed
-
-| Method | Purpose |
-|---|---|
-| `getDelay(TimeUnit unit)` | Returns time remaining in the requested unit. A delay of zero or less in nanoseconds means the task is due. |
-| `compareTo(Delayed other)` | Compares deadlines so the earliest expiry comes first |
-
-Use `new DelayQueue<>()` for an empty queue or `new DelayQueue<>(c)` for existing delayed tasks. The example stores a deadline once and computes the remaining time using `System.nanoTime()`.
-
-**Use cases** — Delayed retries, session expiry and other expiration records. A worker must still process the returned task. For automatic execution of a task after a delay, consider `ScheduledExecutorService`.
-
-[Implementation.java](DelayQueue/Implementation.java) includes the complete `DelayedTask` class.
-
----
+`BlockingDeque` also extends `Deque`. Both `BlockingDeque` and `TransferQueue` are interfaces. The other five types shown below `BlockingQueue` are concrete classes.
 
 ## BlockingDeque and LinkedBlockingDeque
 
-`BlockingDeque<E>` extends **both** `BlockingQueue<E>` and `Deque<E>`. `LinkedBlockingDeque<E>` implements it with linked nodes. Threads can wait for space or data at either end.
+### Overview
+
+`BlockingDeque<E>` combines the waiting methods of `BlockingQueue` with the two ends of `Deque`. Its linked-node implementation, `LinkedBlockingDeque`, is useful when a worker can return an urgent job to the front while new jobs join at the rear.
 
 ```java
 BlockingDeque<Integer> jobs = new LinkedBlockingDeque<>(3);
 jobs.putLast(10);
 jobs.putLast(20);
-jobs.putFirst(5);                            // [5, 10, 20]
-
-System.out.println(jobs.offerFirst(1));       // false (full)
-System.out.println(jobs.takeFirst());         // 5
-jobs.putFirst(1);
-System.out.println(jobs.takeLast());          // 20
-System.out.println(jobs);                     // [1, 10]
+jobs.putFirst(5);                    // [5, 10, 20]
+System.out.println(jobs.takeFirst()); // 5
+System.out.println(jobs.takeLast());  // 20
 ```
 
-### Constructors
+### LinkedBlockingDeque Constructors
 
-| Constructor | Capacity |
-|---|---|
-| `LinkedBlockingDeque()` | `Integer.MAX_VALUE` |
-| `LinkedBlockingDeque(capacity)` | Specified positive limit |
-| `LinkedBlockingDeque(c)` | `Integer.MAX_VALUE`, initially filled from `c` |
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `LinkedBlockingDeque()` | `new LinkedBlockingDeque<>()` | Default limit of `Integer.MAX_VALUE` |
+| `LinkedBlockingDeque(int capacity)` | `new LinkedBlockingDeque<>(3)` | Limit the number of waiting jobs |
+| `LinkedBlockingDeque(Collection<? extends E> c)` | `new LinkedBlockingDeque<>(List.of(10, 20))` | Copy elements in iteration order |
 
 ### Important Methods
 
 | Operation | Front | Rear |
-|---|---|---|
+|-----------|-------|------|
 | Insert and wait for space | `putFirst(e)` | `putLast(e)` |
 | Remove and wait for work | `takeFirst()` | `takeLast()` |
-| Try inserting now | `offerFirst(e)` | `offerLast(e)` |
-| Try removing now | `pollFirst()` | `pollLast()` |
-| Read without removal | `peekFirst()` | `peekLast()` |
+| Try to insert immediately | `offerFirst(e)` | `offerLast(e)` |
+| Try to remove immediately | `pollFirst()` | `pollLast()` |
+| Examine without removing | `peekFirst()` | `peekLast()` |
 
-Timed overloads of `offerFirst()`, `offerLast()`, `pollFirst()` and `pollLast()` limit the wait. Use `putLast` + `takeFirst` for FIFO or `putFirst` + `takeFirst` for LIFO.
+Use `putLast()` with `takeFirst()` for FIFO, or `putFirst()` with `takeFirst()` for LIFO. In a work-stealing design, one worker can take from the front and another can take from the rear.
 
-**Use case** — One worker can take from the front while another takes from the rear in a work-stealing design. For immediate operations without a capacity limit, compare [ConcurrentLinkedDeque](../B_NonBlockingQueue/About.md). For ordinary single-threaded tasks, use `ArrayDeque`.
+**Practice** — [LinkedBlockingDeque/Implementation.java](BlockingDeque/LinkedBlockingDeque/Implementation.java)
 
-[Implementation.java](BlockingDeque/LinkedBlockingDeque/Implementation.java)
+## DelayQueue
 
----
+### Overview
+
+`DelayQueue<E extends Delayed>` holds tasks until they are due. The earliest deadline comes first. Use it for delayed retries, expiry records or session timeouts.
+
+### DelayQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `DelayQueue()` | `new DelayQueue<>()` | Empty queue of delayed items |
+| `DelayQueue(Collection<? extends E> c)` | `new DelayQueue<>(tasks)` | Load tasks with existing deadlines |
+
+### How Does a Task Become Available?
+
+The element implements `Delayed`. Its `getDelay(TimeUnit unit)` returns the remaining time. Its `compareTo(Delayed other)` must order elements consistently with those delays.
+
+Suppose the same two tasks start at time zero. The first is due at 700 ms and the second at 1,400 ms.
+
+| Time | `size()` before polling | `peek()` | `poll()` |
+|------|-------------------------|----------|----------|
+| 0 ms | 2 | Short task | `null` |
+| 700 ms | 2 | Short task | Short task |
+| 900 ms | 1 | Long task | `null` |
+| 1,400 ms | 1 | Long task | Long task |
+
+> **Key Point** — `peek()` can show a future task while `poll()` returns `null`. Calling `take()` waits for the earliest task to become due.
+
+A consumer still has to process the item. If you want Java to run a job on a schedule, consider `ScheduledExecutorService`.
+
+**Practice** — [DelayQueue/Implementation.java](DelayQueue/Implementation.java) includes the `DelayedTask` class and both required methods.
+
+## PriorityBlockingQueue
+
+### Overview
+
+`PriorityBlockingQueue<E>` is a thread-safe priority queue backed by a **binary heap**. It uses the same ordering rules as [PriorityQueue](../../PriorityQueue/Heap.md) and adds waiting retrieval.
+
+- Natural ordering places the least element at the head.
+- A `Comparator` can reverse the order or use a field such as urgency.
+- `take()` waits when empty. `put()` does not wait for a free slot because the queue has no fixed bound.
+- Equal priorities have no guaranteed FIFO order. Include a sequence number in the comparison if ties must follow arrival order.
+
+### PriorityBlockingQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `PriorityBlockingQueue()` | `new PriorityBlockingQueue<>()` | Natural ordering, initial capacity 11 |
+| `PriorityBlockingQueue(int initialCapacity)` | `new PriorityBlockingQueue<>(20)` | Reserve initial storage |
+| `PriorityBlockingQueue(int initialCapacity, Comparator<? super E> comparator)` | `new PriorityBlockingQueue<>(11, Comparator.reverseOrder())` | Custom priority order |
+| `PriorityBlockingQueue(Collection<? extends E> c)` | `new PriorityBlockingQueue<>(items)` | Build from a collection |
+
+### Example
+
+```java
+BlockingQueue<Integer> queue = new PriorityBlockingQueue<>();
+queue.put(40);
+queue.put(10);
+queue.put(30);
+
+System.out.println(queue.peek()); // 10
+System.out.println(queue.take()); // 10
+System.out.println(queue.take()); // 30
+```
+
+Initial capacity controls starting storage. It does not cap the number of tasks. Repeated removal gives priority order. Iteration has no such guarantee.
+
+**Practice** — [PriorityBlockingQueue/Implementation.java](PriorityBlockingQueue/Implementation.java) compares natural and reverse ordering.
+
+## SynchronousQueue
+
+### Overview
+
+`SynchronousQueue<E>` provides a **direct handoff** between two threads. It has **zero storage capacity**. Each successful insertion pairs with a removal.
+
+### SynchronousQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `SynchronousQueue()` | `new SynchronousQueue<>()` | Default access policy |
+| `SynchronousQueue(boolean fair)` | `new SynchronousQueue<>(true)` | Serve waiting threads in FIFO order |
+
+### How Does the Handoff Work?
+
+| Producer | Consumer | Result |
+|----------|----------|--------|
+| `offer("Message")` | No one waiting | Returns `false`, nothing is saved |
+| `put("Message")` | No one waiting yet | Producer waits |
+| Still in `put()` | Calls `take()` | Consumer receives `Message` and the producer can resume |
+
+A consumer that calls `take()` first waits for a producer. The queue reports `size() == 0` even when a producer is waiting to hand over an item.
+
+**Practice** — [SynchronousQueue/Implementation.java](SynchronousQueue/Implementation.java) demonstrates both the failed immediate offer and a successful handoff.
 
 ## TransferQueue and LinkedTransferQueue
 
-`TransferQueue<E>` extends `BlockingQueue<E>`. Its standard implementation, `LinkedTransferQueue<E>`, uses linked nodes and is unbounded. The producer can choose between buffering a job and waiting for a consumer to receive it.
+### Overview
 
-```text
-put(job)          → Job can stay in the queue. Producer continues.
-transfer(job)     → Producer waits until a consumer receives this job.
-tryTransfer(job)  → No consumer ready? Returns false and leaves no job.
-```
+`TransferQueue<E>` extends `BlockingQueue<E>`. Its implementation, `LinkedTransferQueue`, supports **ordinary FIFO buffering** and **waiting for receipt** in the same queue.
 
-### Constructors and Methods
+For example, log messages can wait in the queue. For an urgent message, the sender may need to know that a worker has received it before continuing.
 
-Use `new LinkedTransferQueue<>()` for an empty queue or `new LinkedTransferQueue<>(c)` to start with an existing collection.
+### LinkedTransferQueue Constructors
+
+| Constructor | Syntax | Purpose |
+|-------------|--------|---------|
+| `LinkedTransferQueue()` | `new LinkedTransferQueue<>()` | Empty, unbounded linked queue |
+| `LinkedTransferQueue(Collection<? extends E> c)` | `new LinkedTransferQueue<>(List.of("A", "B"))` | Copy items in iteration order |
+
+### TransferQueue-Specific Methods
 
 | Method | Purpose |
-|---|---|
-| `transfer(e)` | Waits until a consumer receives this item |
-| `tryTransfer(e)` | Hands off immediately or returns `false` |
-| `tryTransfer(e, time, unit)` | Tries until the time limit. On timeout, the item does not stay queued. |
-| `hasWaitingConsumer()` | Reports whether a consumer is waiting at that moment |
-| `getWaitingConsumerCount()` | Estimates how many consumers are waiting |
+|--------|---------|
+| `transfer(e)` | Wait until a consumer receives the element |
+| `tryTransfer(e)` | Hand over immediately if a consumer is waiting. Otherwise return `false` without queuing the item |
+| `tryTransfer(e, time, unit)` | Wait up to a limit for a receiver. On timeout, return `false` and leave no item behind |
+| `hasWaitingConsumer()` | Check whether a consumer is currently waiting |
+| `getWaitingConsumerCount()` | Estimate the number of waiting consumers |
 
-**Use case** — A dispatcher can enqueue routine tasks and wait for receipt of selected tasks. Receipt only confirms that a consumer took the task. Processing may still be underway.
+> **Receipt vs completion** — When `transfer()` returns normally, a consumer has received the item. Processing may still be in progress. Use a separate completion signal if the producer needs the result.
 
-[Implementation.java](TransferQueue/LinkedTransferQueue/Implementation.java) shows regular insertion, immediate and timed attempts, and a successful transfer.
+**Practice** — [LinkedTransferQueue/Implementation.java](TransferQueue/LinkedTransferQueue/Implementation.java) compares buffered insertion, immediate transfer and waiting for a receiver.
 
----
+## SynchronousQueue vs LinkedTransferQueue
+
+Assume there is **no consumer waiting** when each operation starts.
+
+| Operation | **SynchronousQueue** | **LinkedTransferQueue** |
+|-----------|----------------------|-------------------------|
+| `offer(e)` | Returns `false` | Stores the element |
+| `put(e)` | Waits for a matching consumer | Stores the element |
+| `transfer(e)` | Method unavailable | Waits for receipt |
+| `tryTransfer(e)` | Method unavailable | Returns `false` without storing |
 
 ## Quick Revision
 
-**One producer, no consumer yet. What happens?**
+| Ask yourself | Choose |
+|--------------|--------|
+| Do workers need to wait at either end? | **LinkedBlockingDeque** |
+| Must a task wait until a specific time? | **DelayQueue** |
+| Which available item has the highest priority? | **PriorityBlockingQueue** |
+| Must every item go directly to a receiver? | **SynchronousQueue** |
+| Can some items be buffered while others require receipt? | **LinkedTransferQueue** |
 
-| Call | Producer's result |
-|---|---|
-| `new ArrayBlockingQueue<>(1).put("A")` | Returns because the empty buffer has space |
-| `new SynchronousQueue<>().offer("A")` | Returns `false` because nobody can receive A |
-| `new LinkedTransferQueue<>().tryTransfer("A")` | Returns `false` and does not enqueue A |
-| `new LinkedTransferQueue<>().put("A")` | Returns with A buffered |
-
-> **Memory rule** — Priority decides **which** job. Delay decides **when**. A deque decides **which end**. Synchronous handoff requires a receiver. A transfer queue lets the producer choose when receipt matters.
-
-[Java 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html) — [PriorityBlockingQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/PriorityBlockingQueue.html) · [SynchronousQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/SynchronousQueue.html) · [DelayQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/DelayQueue.html) · [BlockingDeque](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingDeque.html) · [LinkedBlockingDeque](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedBlockingDeque.html) · [TransferQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/TransferQueue.html) · [LinkedTransferQueue](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/LinkedTransferQueue.html)
-
-[Back to Queue](../../About.md) · [BlockingQueue](../A_BlockingQueue/About.md) · [Non-blocking queues](../B_NonBlockingQueue/About.md)
+For an ordinary FIFO producer-consumer buffer, start with [ArrayBlockingQueue or LinkedBlockingQueue](../A_BlockingQueue/About.md).

@@ -8,45 +8,36 @@ public class Implementation {
 
     public static void main(String[] args) throws InterruptedException {
 
-        // =======================================================
-        // DelayQueue - process jobs as their delays expire
-        // =======================================================
-        // Add the later deadline first. The earlier one still becomes the head.
+        // ==========================================================
+        // Both tasks use the same start time. The shorter delay wins
+        // even though we insert the longer task first.
+        // ==========================================================
 
         DelayQueue<DelayedTask> queue = new DelayQueue<>();
         long start = System.nanoTime();
         queue.put(new DelayedTask("Long task", start, 1400));
         queue.put(new DelayedTask("Short task", start, 700));
 
-        System.out.println("Size : " + queue.size());  // 2, including unexpired jobs
-        System.out.println("Peek : " + queue.peek()); // Short task
-        // Even if a debugger pauses the program until a task expires,
-        // never call take() more times than there are tasks left.
-        DelayedTask ready = queue.poll();
-        System.out.println("Immediate poll: " + ready); // normally null
+        System.out.println("Stored: " + queue.size()); // 2, including future tasks
+        System.out.println("Head: " + queue.peek());   // Short task
+        DelayedTask first = queue.poll();
+        System.out.println("Immediate poll: " + first); // Usually null
 
-        // Only this thread removes items in this demo.
-        while (!queue.isEmpty()) {
-            System.out.println("Waiting for the next task...");
+        // If the program paused in a debugger, poll() may have removed
+        // the first task already. Only wait for items that are still here.
+        while (!queue.isEmpty()) { // This demo has exactly one consumer.
+            System.out.println("Waiting for next task...");
             System.out.println("Take: " + queue.take());
         }
-
-        // A task can also be cancelled explicitly before it is due.
-        DelayedTask retry = new DelayedTask("Retry", System.nanoTime(), 5000);
-        queue.put(retry);
-        DelayQueue<DelayedTask> copy = new DelayQueue<>(queue);
-        System.out.println("Cancelled : " + queue.remove(retry)); // true
-        System.out.println("Original size : " + queue.size());    // 0
-        System.out.println("Copy size : " + copy.size());         // 1
     }
 
     private static class DelayedTask implements Delayed {
         private final String name;
         private final long expiresAtNanos;
 
-        private DelayedTask(String name, long startNanos, long delayMillis) {
+        private DelayedTask(String name, long start, long delayMillis) {
             this.name = name;
-            this.expiresAtNanos = startNanos
+            this.expiresAtNanos = start
                     + TimeUnit.MILLISECONDS.toNanos(delayMillis);
         }
 
@@ -58,8 +49,8 @@ public class Implementation {
 
         @Override
         public int compareTo(Delayed other) {
-            // All elements in this example are DelayedTask objects.
-            // Compare the fixed deadlines, so equal deadlines compare as zero.
+            // This queue holds only DelayedTask objects. Compare fixed
+            // deadlines, without sampling two moving delays at different times.
             DelayedTask task = (DelayedTask) other;
             return Long.compare(expiresAtNanos - task.expiresAtNanos, 0L);
         }

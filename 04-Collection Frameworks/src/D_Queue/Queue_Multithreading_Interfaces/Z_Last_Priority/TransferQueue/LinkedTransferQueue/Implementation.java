@@ -8,58 +8,47 @@ public class Implementation {
 
     public static void main(String[] args) throws InterruptedException {
 
-        // =======================================================
-        // TransferQueue - buffering vs confirmed receipt
-        // =======================================================
-        // LinkedTransferQueue implements TransferQueue and has no fixed capacity.
+        // ==========================================================
+        // LinkedTransferQueue supports both buffering and direct transfer.
+        // ==========================================================
 
         TransferQueue<String> queue = new LinkedTransferQueue<>();
 
-        // Ordinary buffering works without a consumer.
-        queue.put("Routine task");
-        TransferQueue<String> copy = new LinkedTransferQueue<>(queue);
-        System.out.println("Copy : " + copy); // [Routine task]
-        System.out.println("Buffered item : " + queue.poll()); // Routine task
+        // No consumer is currently waiting. A regular offer stores the task.
+        System.out.println("Offer: " + queue.offer("Report"));     // true
+        System.out.println("Buffered: " + queue.poll());          // Report
 
-        // Immediate and timed transfer before a consumer exists.
-        System.out.println("tryTransfer() : " + queue.tryTransfer("A")); // false
-        System.out.println("Timed attempt : "
-                + queue.tryTransfer("B", 20, TimeUnit.MILLISECONDS)); // false
-        System.out.println("Queue after both attempts : " + queue); // []
+        // A failed tryTransfer does not leave the element in the queue.
+        System.out.println("Waiting: " + queue.hasWaitingConsumer()); // false
+        System.out.println("Estimated consumers: " + queue.getWaitingConsumerCount());
+        System.out.println("Immediate: " + queue.tryTransfer("Retry")); // false
+        boolean received = queue.tryTransfer("Retry", 50, TimeUnit.MILLISECONDS);
+        System.out.println("Timed: " + received);                 // false
+        System.out.println("Left behind: " + queue.poll());       // null
 
-        // -----------------------------------------------------
-        // transfer() - wait until a consumer receives this item
-        // -----------------------------------------------------
+        // ----------------------------------------------------------
+        // transfer() waits for receipt. join() waits for the worker to exit.
+        // ----------------------------------------------------------
 
-        // A waiting consumer receives the transferred element.
         Thread consumer = new Thread(() -> {
             try {
-                System.out.println("Consumer waiting...");
                 String item = queue.take();
                 System.out.println("Received: " + item);
-            } catch (InterruptedException exception) {
+            } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
             }
         });
 
         consumer.start();
-        // Both observations can vary with thread scheduling.
-        // Calling transfer() works even when the consumer has not reached take().
-        System.out.println("Estimated waiting count : " + queue.getWaitingConsumerCount());
-
-        System.out.println("Has waiting consumer: " + queue.hasWaitingConsumer());
-        queue.transfer("Urgent task"); // Waits until consumer receives it.
-        consumer.join();
-        System.out.println("Handoff complete. Queue empty : " + queue.isEmpty()); // true
-
-        /*
-         * Other useful methods:
-         * tryTransfer(e)
-         * tryTransfer(e, timeout, unit)
-         * getWaitingConsumerCount()
-         *
-         * LinkedTransferQueue is effectively unbounded. transfer() is
-         * different from offer(): transfer waits for actual receipt.
-         */
+        try {
+            // No readiness check is needed. Either thread can run first.
+            queue.transfer("Urgent task");
+            consumer.join();
+        } finally {
+            if (consumer.isAlive()) {
+                consumer.interrupt();
+            }
+        }
+        System.out.println("Worker finished");
     }
 }

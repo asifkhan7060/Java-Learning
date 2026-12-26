@@ -12,10 +12,10 @@ A simplified view uses an array and two positions:
 - `tail` identifies the next insertion position at the rear.
 
 ```text
-Index       0    1    2    3    4    5
-Slots      [  ] [  ] [10] [20] [30] [  ]
-                      ↑              ↑
-                     head           tail
+Index    0    1    2    3    4    5
+        [ ]  [ ]  [10] [20] [30] [ ]
+                    ↑              ↑
+                   head           tail
 ```
 
 The real implementation maintains its own internal indices and resizing logic. The diagram is a learning model, not a promise about private field names.
@@ -26,16 +26,16 @@ With a normal array, removing from the front and shifting every remaining elemen
 
 ## Wrap-Around Example
 
-Assume a small circular array and that the head is near the final index:
+Use the same six slots. `tail` marks the **next free position** for a rear insertion. The dash represents an unused slot.
 
-```text
-Index                 0    1    2    3    4     head   tail
-Start                [  ] [  ] [30] [40] [50]     2      0
-pollFirst() → 30     [  ] [  ] [  ] [40] [50]     3      0
-offerLast(60)        [60] [  ] [  ] [40] [50]     3      1
+| Operation | 0 | 1 | 2 | 3 | 4 | 5 | `head` | `tail` |
+|-----------|---|---|---|---|---|---|--------|--------|
+| Start | — | — | 10 | 20 | 30 | — | 2 | 5 |
+| `pollFirst()` returns 10 | — | — | — | 20 | 30 | — | 3 | 5 |
+| `offerLast(40)` | — | — | — | 20 | 30 | 40 | 3 | 0 |
+| `offerLast(50)` | 50 | — | — | 20 | 30 | 40 | 3 | 1 |
 
-Read from head, wrapping past index 4 → [40, 50, 60].
-```
+The **logical order** is `[20, 30, 40, 50]`. Read from index 3, continue to 4 and 5, then wrap to index 0. No existing item shifts during these operations.
 
 Conceptually, the next index can be calculated as:
 
@@ -47,7 +47,7 @@ The implementation may use optimized index arithmetic rather than this exact exp
 
 ## Resizing
 
-When the internal array becomes full, ArrayDeque allocates a larger array and copies the existing elements in logical deque order. This makes insertion at either end **amortized O(1)**: most operations are constant time, while occasional resizing costs O(n).
+When the internal array becomes full, ArrayDeque allocates a larger array and preserves the logical order of the elements. This makes insertion at either end **amortized O(1)**: most operations are constant time, while occasional resizing costs O(n).
 
 ## Supported Operations
 
