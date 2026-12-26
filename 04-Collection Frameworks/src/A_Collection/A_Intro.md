@@ -241,6 +241,8 @@ This is especially useful when the amount of data or the way it needs to be mana
 
 ![Hierarchy.png](Hierarchy.png)
 > **Note:** Java 21 introduced `SequencedCollection`, but there are **no&#x20;**`SequencedList`**&#x20;or&#x20;**`SequencedQueue`**&#x20;interfaces**. `List` extends `SequencedCollection` directly because Lists were already ordered collections, while `Queue` does not because not all queues have a defined order (ex-Priority Queue). The `SequencedSet` and `SequencedMap` provide sequencing for Sets and Maps.
+> 
+> **Another Note:** PriorityQueue extends AbstractQueue &  implements Serializable - there is no direct connection with Queue (diagram shows wrong)
 
 ---
 
@@ -371,13 +373,14 @@ public interface Queue<E>
 
 ```java
 public interface Deque<E>
-        extends Queue<E> {
+        extends Queue<E>, SequencedCollection<E> {
 }
 ```
 
 ```java
 public class PriorityQueue<E>
-        implements Queue<E>, Serializable {
+        extends AbstractQueue<E>
+        implements Serializable {
 }
 ```
 

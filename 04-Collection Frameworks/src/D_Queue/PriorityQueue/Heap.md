@@ -22,7 +22,7 @@ In a min-heap, every parent is less than or equal to its children.
 Array: [10, 20, 30, 40, 50]
 ```
 
-The root is the smallest element. The left and right subtrees do not need to be fully sorted relative to each other.
+The root is the smallest element. 
 
 ## Example — Insert Elements
 
@@ -85,25 +85,13 @@ Before poll()       Move 40 up        Sift 40 down
 
 [10, 30, 20, 40]    [40, 30, 20]       [20, 30, 40]
 ```
+### Q. Why does 40 move to the root instead of 20 during `poll()`? or Why Does Printing Not Show Sorted Order?
+
+Since 40 is the last element, it temporarily replaces 10 to maintain the **Complete Binary Tree** structure without leaving gaps. Then, **Sift Down** swaps 40 with the smaller child (20) to restore the Min-Heap property.
 
 The new head is `20`. A different insertion order can produce a different valid heap.
 
-## Why Does Printing Not Show Sorted Order?
-
-The array only guarantees that each parent has priority over its children. It does not guarantee that every element is in globally sorted order.
-
-```java
-PriorityQueue<Integer> pq = new PriorityQueue<>();
-pq.add(40);
-pq.add(10);
-pq.add(30);
-
-System.out.println(pq); // Heap layout; do not assume sorted output
-
-while (!pq.isEmpty()) {
-    System.out.println(pq.poll()); // 10, 30, 40
-}
-```
+This is the reason it's not compulsory that we get sorted result
 
 ## Max-Heap
 

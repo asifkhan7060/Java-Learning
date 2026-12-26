@@ -18,7 +18,7 @@ Index    0    1    2    3    4    5
                    head           tail
 ```
 
-The real implementation maintains its own internal indices and resizing logic. The diagram is a learning model, not a promise about private field names.
+The real implementation maintains its own internal indices and resizing logic.
 
 ## Why Circular Array?
 

@@ -1,22 +1,62 @@
-> **Scope of This MD:**  
-> This document covers the essential **Queue** and **Deque** concepts and the implementations to learn before Multithreading: **LinkedList, PriorityQueue, and ArrayDeque**. The [multithreading roadmap](#multithreading-learning-roadmap) links to one guide per topic.
+> **Scope of This MD:**
+> 
+> This document covers the essential **Queue** and **Deque** concepts and the implementations :- **PriorityQueue and ArrayDeque**.
+> - LinkedList was already Covered in List & Other Implementations comes under Multithreading Concept so it keeps as separately in [Queue_Multithreading_Interfaces](Queue_Multithreading_Interfaces) Folder
 
 # Java Queue Interface
 
 ## What is Queue?
 
-`Queue<E>` is a child interface of `Collection<E>` that stores elements waiting to be processed. Most Queue implementations follow **FIFO (First In, First Out)**: the first element inserted is normally the first one removed.
+`Queue<E>` is a child interface of `Collection<E>` that stores elements waiting to be processed. 
+- Most Queue implementations follow **FIFO (First In, First Out)**
 
 ```java
 public interface Queue<E> extends Collection<E>
 ```
+
+## Queue Hierarchy
+
+```text
+Iterable
+   └── Collection
+         └── Queue (interface)
+               ├── ConcurrentLinkedQueue (class)
+               ├── AbstractQueue(class) → PriorityQueue
+               ├── Deque (interface)
+               │     ├── ArrayDeque (class)
+               │     ├── LinkedList (class)
+               │     ├── ConcurrentLinkedDeque (class)
+               │     └── BlockingDeque ── extends BlockingQueue and Deque
+               │               └── LinkedBlockingDeque (class)
+               └── BlockingQueue (interface)
+                     ├── ArrayBlockingQueue
+                     ├── LinkedBlockingQueue
+                     ├── PriorityBlockingQueue
+                     ├── DelayQueue
+                     ├── SynchronousQueue
+                     └── TransferQueue (interface)
+                             └── LinkedTransferQueue
+               
+
+Deque ── extends Queue & SequencedCollection 
+```
+
+**Important relationships:**
+
+- `PriorityQueue` extends `AbstractQueue`, which implements `Queue`. `PriorityQueue` does **not** implement `Deque`.
+- `Deque` extends `Queue` and supports operations at both ends.
+- `LinkedList` implements both `List` and `Deque`; it can be used through a `Queue`, `Deque`, or `List` reference.
+- `BlockingQueue` extends `Queue`, and `TransferQueue` extends `BlockingQueue`.
+- Since Java 21, `Deque` also extends `SequencedCollection`.
+
+### FIFO
 
 Elements are commonly inserted at the **rear (tail)** and removed from the **front (head)**.
 
 ```text
 poll()                           offer()
    ↓                                ↓
-  [10] → [20] → [30] → [40]  ← new item
+  [10] ← [20] ← [30] ← [40]  ← new item
   Head                 Tail
 ```
 
@@ -44,54 +84,10 @@ A `List` is useful when we need index-based access or insertion at a particular 
 
 Common examples include waiting lines, printer jobs, request handling, BFS, and task processing.
 
-## Queue Hierarchy
-
-```text
-Iterable
-   └── Collection
-         └── Queue (interface)
-               ├── AbstractQueue → PriorityQueue
-               ├── Deque (interface)
-               │     ├── ArrayDeque (class)
-               │     └── LinkedList (class)
-               ├── BlockingQueue (interface)
-               │     ├── ArrayBlockingQueue
-               │     ├── LinkedBlockingQueue
-               │     ├── PriorityBlockingQueue
-               │     ├── DelayQueue
-               │     ├── SynchronousQueue
-               │     └── TransferQueue (interface)
-               │             └── LinkedTransferQueue
-               └── ConcurrentLinkedQueue (class)
-
-Deque ── extends Queue
-BlockingDeque ── extends BlockingQueue and Deque
-             └── LinkedBlockingDeque
-ConcurrentLinkedDeque ── implements Deque
-```
-
-**Important relationships:**
-
-- `PriorityQueue` extends `AbstractQueue`, which implements `Queue`. `PriorityQueue` does **not** implement `Deque`.
-- `Deque` extends `Queue` and supports operations at both ends.
-- `LinkedList` implements both `List` and `Deque`; it can be used through a `Queue`, `Deque`, or `List` reference.
-- `BlockingQueue` extends `Queue`, and `TransferQueue` extends `BlockingQueue`.
-- Since Java 21, `Deque` also extends `SequencedCollection`.
-
-## Why Multiple Queue Implementations?
-
-The `Queue` interface defines **what** operations are available. Each implementation decides **how** elements are stored and processed.
-
-- `LinkedList` — linked nodes; also supports List and Deque operations.
-- `PriorityQueue` — processes elements according to priority.
-- `ArrayDeque` — resizable circular array; useful as a FIFO Queue or LIFO Stack.
-- Blocking and concurrent queues — designed for communication between threads; study them later.
-
 ## Queue Implementations — Quick Comparison
 
 | Feature | **LinkedList** | **PriorityQueue** | **ArrayDeque** |
 |---------|:--------------:|:-----------------:|:--------------:|
-| Interface implemented | List + Deque | Queue | Deque (therefore Queue) |
 | Internal structure | Doubly linked list | Binary heap | Resizable circular array |
 | Ordering | FIFO when used as Queue | Priority order | FIFO or LIFO |
 | Allows `null` | ✅ | ❌ | ❌ |
@@ -125,79 +121,7 @@ clear()           toArray()            iterator()
 stream()          parallelStream()     spliterator()
 ```
 
-For unbounded queues such as `ArrayDeque`, `add()` and `offer()` normally both succeed for valid non-null elements. The difference matters with capacity-restricted queues such as `ArrayBlockingQueue`. An invalid element such as `null` can still cause `offer()` to throw.
-
-**Practice** — [Implementation.java](Implementation.java) demonstrates the six methods and the empty-queue cases.
-
----
-
-# LinkedList as Queue
-
-## Overview — What is LinkedList as Queue?
-
-`LinkedList<E>` implements both `List<E>` and `Deque<E>`. Since `Deque` extends `Queue`, LinkedList can be used as a Queue.
-
-```java
-Queue<Integer> queue = new LinkedList<>();
-```
-
-When accessed through a `Queue` reference, use FIFO operations: insert at the tail and remove from the head.
-
-## Main Characteristics
-
-- Uses a doubly linked list internally, with references to the first and last nodes.
-- Adding at the tail and removing from the head take O(1) time.
-- Allows duplicates and `null` values. Avoid storing `null` in a queue because `poll()` and `peek()` use it to signal an empty queue.
-- Indexed access requires traversal; it is not fast random access.
-- Not synchronized and not thread-safe by default.
-- Also supports Deque operations at both ends.
-
-## Internal Structure — Doubly Linked List
-
-Each node stores an element and links to the previous and next nodes.
-
-```text
-        Head                 Tail
-         ↓                    ↓
-null ← [10] ⇄ [20] ⇄ [30] ⇄ [40] → null
-```
-
-As a Queue, `offer()` adds at the tail, `poll()` removes from the head, and `peek()` reads the head without removing it.
-
-## LinkedList Constructors
-
-| Constructor | Syntax | Purpose |
-|-------------|--------|---------|
-| `LinkedList()` | `new LinkedList<>()` | Creates an empty LinkedList |
-| `LinkedList(Collection<? extends E> c)` | `new LinkedList<>(items)` | Creates a LinkedList containing another collection's elements in iterator order |
-
-## Creating LinkedList as Queue
-
-```java
-Queue<String> queue = new LinkedList<>();
-queue.offer("A");
-queue.offer("B");
-queue.offer("C");
-
-System.out.println(queue);        // [A, B, C]
-System.out.println(queue.peek()); // A
-System.out.println(queue.poll()); // A
-```
-
-## Queue Operations and Performance
-
-| Operation | Complexity | Behavior |
-|-----------|------------|----------|
-| `offer()` / `add()` | O(1) | Add at tail |
-| `poll()` / `remove()` | O(1) | Remove head |
-| `peek()` / `element()` | O(1) | Read head |
-| `contains()` / `remove(Object)` | O(n) | Search for an element |
-
-## When to Use LinkedList as Queue?
-
-Use it when you also need LinkedList's List or Deque capabilities. For a simple Queue or Stack, `ArrayDeque` is generally the better default because it usually has lower per-element memory overhead and efficient end operations.
-
-> **Dry run** — After `poll()`, the queue holds `[B, C]` and `peek()` returns `B`. The full `LinkedList` example remains in `B_List/LinkedList/Implementation.java` in your Collections project.
+> LinkedList as Queue,Deque all covered previous in List Folder...refer that for LinkedList detail
 
 ---
 
@@ -205,7 +129,9 @@ Use it when you also need LinkedList's List or Deque capabilities. For a simple 
 
 ## Overview — What is PriorityQueue?
 
-`PriorityQueue<E>` is a class that implements `Queue`. It processes elements according to **priority**, not insertion order. By default, the head is the least element according to natural ordering. A `Comparator` can change the ordering.
+`PriorityQueue<E>` is a class that extends `AbstractQueue<E>` and indirectly implements the `Queue<E>` interface.
+
+It processes elements according to **priority**, rather than insertion order. By default, the smallest element according to natural ordering has the highest priority. A `Comparator` can customize this ordering.
 
 ## Why Do We Need PriorityQueue?
 
@@ -249,41 +175,25 @@ The heap is not a fully sorted array. See [Heap.md](PriorityQueue/Heap.md) for i
 | `PriorityQueue(PriorityQueue<? extends E> c)` | `new PriorityQueue<>(otherQueue)` | Creates a queue from another PriorityQueue |
 | `PriorityQueue(SortedSet<? extends E> c)` | `new PriorityQueue<>(sortedSet)` | Creates a queue from a SortedSet |
 
-## Creating Min-Heap and Max-Heap
+## PriorityQueue-Specific Methods
+
+`PriorityQueue` has only **one additional public method** 
+
+### comparator()
+
+Returns the Comparator used for ordering elements. Returns `null` if natural ordering is used.
 
 ```java
-// Default: smallest element has the highest priority
-PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+PriorityQueue<Integer> pq1 = new PriorityQueue<>();
 
-// Reverse order: largest element has the highest priority
-PriorityQueue<Integer> maxHeap =
+PriorityQueue<Integer> pq2 =
         new PriorityQueue<>(Comparator.reverseOrder());
 
-minHeap.offer(40);
-minHeap.offer(10);
-minHeap.offer(30);
-System.out.println(minHeap.peek()); // 10
+System.out.println(pq1.comparator()); // null
+System.out.println(pq2.comparator()); // Comparator object
 ```
 
-## Comparable and Comparator
-
-- **Comparable:** Defines natural ordering inside a class using `compareTo()`.
-- **Comparator:** Defines an external or custom ordering using `compare()`.
-
-Use a Comparator when a different priority rule is needed without changing the element class.
-
-## Important Operations and Complexity
-
-| Method | Purpose | Complexity |
-|--------|---------|------------|
-| `offer()` / `add()` | Insert and restore heap order | O(log n) |
-| `poll()` / `remove()` | Remove head and restore heap order | O(log n) |
-| `peek()` / `element()` | Read the head | O(1) |
-| `contains()` / `remove(Object)` | Search for a specific element | O(n) |
-
-Use repeated `poll()` when you need priority order. Printing or iterating over the PriorityQueue does not guarantee sorted order.
-
-**Practice** — [PriorityQueue/Implementation.java](PriorityQueue/Implementation.java) demonstrates min-heaps, max-heaps and a custom `Comparator`.
+> **Note:** `comparator()` returns the ordering rule used by the PriorityQueue. It does not sort or modify the elements.
 
 ---
 
@@ -316,7 +226,7 @@ removeFirst()        removeLast()
 - Supports insertion, removal, and examination at both ends.
 - Can be used as a Queue (FIFO) or Stack (LIFO).
 - Does not provide index-based access.
-- Null support depends on the implementation; `ArrayDeque` does not allow null.
+- Null support depends on the implementation; `ArrayDeque` does not allow null while LinkedList can have nulls.
 - Common implementations are `ArrayDeque` and `LinkedList`.
 
 ## Deque Interface Methods
@@ -336,26 +246,13 @@ Other useful methods:
 - `removeFirstOccurrence(o)` / `removeLastOccurrence(o)` — remove a matching element from the selected end.
 - `descendingIterator()` — iterates from rear to front.
 
-**Practice** — [Deque/Implementation.java](Deque/Implementation.java) demonstrates FIFO, LIFO and operations at both ends.
-
-## Deque Implementations — Quick Comparison
-
-| Feature | **ArrayDeque** | **LinkedList** |
-|---------|:--------------:|:--------------:|
-| Internal structure | Resizable circular array | Doubly linked list |
-| Add/remove at both ends | Amortized O(1) | O(1) |
-| Allows `null` | ❌ | ✅ |
-| Index-based access | ❌ | O(n) via `List` or `LinkedList` |
-| Memory overhead | Usually lower | Higher due to node links |
-| Thread-safe | ❌ | ❌ |
-
 ---
 
 # ArrayDeque
 
 ## Overview — What is ArrayDeque?
 
-`ArrayDeque<E>` is a resizable-array implementation of `Deque`. It supports efficient insertion and removal at both ends and can be used as a Queue or Stack.
+`ArrayDeque<E>` is a resizable-circular-array implementation of `Deque`. It supports efficient insertion and removal at both ends and can be used as a Queue or Stack.
 
 ```java
 Deque<Integer> deque = new ArrayDeque<>();
@@ -382,48 +279,15 @@ The array is treated as circular. When the head reaches the array boundary, it w
 
 ## ArrayDeque Constructors
 
-| Constructor | Syntax | Purpose |
-|-------------|--------|---------|
-| `ArrayDeque()` | `new ArrayDeque<>()` | Creates an empty deque with default capacity |
-| `ArrayDeque(int numElements)` | `new ArrayDeque<>(20)` | Creates a deque sized for the expected number of elements |
+| Constructor                             | Syntax | Purpose |
+|-----------------------------------------|--------|---------|
+| `ArrayDeque()`                          | `new ArrayDeque<>()` | Creates an empty deque with default capacity |
+| `ArrayDeque(int initialCapacity)`       | `new ArrayDeque<>(20)` | Creates an empty deque with an initial capacity of at least 20 elements. |
 | `ArrayDeque(Collection<? extends E> c)` | `new ArrayDeque<>(items)` | Creates a deque containing another collection's elements |
 
-## Creating ArrayDeque
+## ArrayDeque Specific Methods
 
-```java
-Queue<Integer> queue = new ArrayDeque<>(); // FIFO through Queue
-Deque<Integer> deque = new ArrayDeque<>(); // Operations at both ends
-Deque<Integer> stack = new ArrayDeque<>(); // LIFO using push() / pop()
-```
-
-Prefer an interface reference (`Queue` or `Deque`) when only interface methods are needed.
-
-## Important Operations and Performance
-
-| Operation | Typical complexity |
-|-----------|--------------------|
-| Add at front/rear | Amortized O(1) |
-| Remove at front/rear | Amortized O(1) |
-| Peek at either end | O(1) |
-| Search (`contains`) | O(n) |
-
-Use ArrayDeque for ordinary FIFO Queue operations, Stack operations, and sliding-window/deque problems. Avoid it when null elements or blocking thread coordination are required.
-
-**Practice** — [ArrayDeque/Implementation.java](Deque/ArrayDeque/Implementation.java) demonstrates Queue, Deque and Stack usage.
-
-## LinkedList as Deque
-
-LinkedList also implements `Deque`, so it supports `addFirst()`, `addLast()`, `pollFirst()`, `pollLast()`, `push()`, and `pop()`. The reference type controls which methods the compiler can see.
-
-```java
-Deque<Integer> bothEnds = new LinkedList<>();
-Queue<Integer> fifo = bothEnds;  // Two references to the same object
-
-fifo.offer(20);
-bothEnds.offerFirst(10);
-System.out.println(fifo.poll()); // 10
-System.out.println(bothEnds);    // [20]
-```
+- ArrayDeque has only one additional public method beyond the Deque interface - clone()
 
 ---
 
