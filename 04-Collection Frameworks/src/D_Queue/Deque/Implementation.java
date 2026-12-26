@@ -2,19 +2,20 @@ package D_Queue.Deque;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 
 public class Implementation {
 
     public static void main(String[] args) {
 
-        /**
+        /*
          * ==========================================================
          *              METHODS INHERITED FROM COLLECTION
          * ==========================================================
          * General Collection methods are covered in A_Collection.
          */
 
-        /**
+        /*
          * ==========================================================
          *                METHODS INHERITED FROM QUEUE
          * ==========================================================
@@ -23,7 +24,7 @@ public class Implementation {
          * element() / peek()
          */
 
-        /**
+        /*
          * ==========================================================
          *                    DEQUE METHODS
          * ==========================================================
@@ -77,10 +78,43 @@ public class Implementation {
         System.out.println("Stack: " + stack);
         System.out.println("Pop: " + stack.pop()); // 300
 
-        /**
+        /*
          * NOTE:
          * push(e) inserts at the front and pop() removes from the front.
          * That is why the pair follows LIFO behavior.
          */
+
+        // =======================================================
+        // Read both ends and remove a matching value
+        // =======================================================
+
+        // Continue with the original deque [20, 30].
+        deque.addFirst(10);
+        deque.addLast(20);
+        System.out.println("\nBefore removal : " + deque); // [10, 20, 30, 20]
+        System.out.println("getFirst() : " + deque.getFirst()); // 10
+        System.out.println("getLast()  : " + deque.getLast());  // 20
+
+        deque.removeLastOccurrence(20);
+        System.out.println("After removing last 20 : " + deque); // [10, 20, 30]
+        deque.addLast(20);
+        deque.removeFirstOccurrence(20);
+        System.out.println("After removing first 20 : " + deque); // [10, 30, 20]
+
+        // -----------------------------------------------------
+        // Traversal from the rear and the Java 21 reversed view
+        // -----------------------------------------------------
+
+        Iterator<Integer> it = deque.descendingIterator();
+        System.out.print("Reverse traversal : ");
+        while (it.hasNext()) {
+            System.out.print(it.next() + " "); // 20 30 10
+        }
+        System.out.println();
+
+        Deque<Integer> view = deque.reversed();
+        view.addFirst(40);
+        System.out.println("Reversed view : " + view);  // [40, 20, 30, 10]
+        System.out.println("Original deque : " + deque); // [10, 30, 20, 40]
     }
 }

@@ -12,10 +12,10 @@ A simplified view uses an array and two positions:
 - `tail` identifies the next insertion position at the rear.
 
 ```text
-Index:   0    1    2    3    4    5
-        [ ]  [ ]  [10] [20] [30] [ ]
-                    ↑         ↑
-                   head      tail
+Index       0    1    2    3    4    5
+Slots      [  ] [  ] [10] [20] [30] [  ]
+                      ↑              ↑
+                     head           tail
 ```
 
 The real implementation maintains its own internal indices and resizing logic. The diagram is a learning model, not a promise about private field names.
@@ -29,13 +29,12 @@ With a normal array, removing from the front and shifting every remaining elemen
 Assume a small circular array and that the head is near the final index:
 
 ```text
-Before wrap-around:
-Index:  0    1    2    3    4
-       [ ]  [ ]  [30] [40] [50]
-                   head →
+Index                 0    1    2    3    4     head   tail
+Start                [  ] [  ] [30] [40] [50]     2      0
+pollFirst() → 30     [  ] [  ] [  ] [40] [50]     3      0
+offerLast(60)        [60] [  ] [  ] [40] [50]     3      1
 
-After removing from the front and inserting at the rear,
-free positions can be reused by wrapping around to index 0.
+Read from head, wrapping past index 4 → [40, 50, 60].
 ```
 
 Conceptually, the next index can be calculated as:
