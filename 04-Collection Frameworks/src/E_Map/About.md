@@ -1,20 +1,20 @@
 # Java Map Interface — Complete Guide
 
-> **Scope** — Start with **Map**, **HashMap**, **LinkedHashMap** and **TreeMap**. Learn **SequencedMap**, **SortedMap** and **NavigableMap** alongside the classes that use them. The [learning roadmap](#learning-roadmap) separates multithreading and last-priority topics.
->
-> Use **JDK 21 or later** for all examples. The snippets use `java.util.*`. Each linked `Implementation.java` has its own `main()`.
+> **Scope** — This document covers **Map Basics**, **HashMap**, **LinkedHashMap** and **TreeMap**. We will also Learn **SequencedMap**, **SortedMap** and **NavigableMap** alongside the classes that use them. 
+> 
+> The [learning roadmap](#learning-roadmap) separates multithreading and last-priority topics.
 
 ## What is Map?
 
-`Map<K, V>` stores **key-value pairs**. A key identifies a mapping, and its value is the data you want to retrieve. Each key can have one current value. Different keys can share the same value.
+In Java, **`Map<K, V>` is an interface that stores data in the form of key-value pairs, where each key is unique and maps to a single value.** It provides common operations to add, retrieve, update and remove mappings.
 
-| Roll number `K` | Student name `V` |
-|-----------------|------------------|
-| 101 | Aman |
-| 102 | Rahul |
-| 103 | Aman |
+- `K` → Type of Key
+- `V` → Type of Value
+- Duplicate keys are not allowed, but duplicate values are allowed.
 
 ```java
+// Code Example that how key & value represented
+
 Map<Integer, String> students = new HashMap<>();
 students.put(101, "Aman");
 students.put(102, "Rahul");
@@ -27,140 +27,184 @@ System.out.println(students.get(102)); // Rahul
 - The diamond operator `<>` lets Java infer the type arguments on the right.
 - `Map` belongs to the Collections Framework and has its own hierarchy. It does **not** extend `Collection` or `Iterable`.
 
+### Map Declaration
+
+```java
+public interface Map<K, V>
+```
+
 ### Why Do We Need Map?
 
-If names and roll numbers are in separate lists, you first search for the roll number and then read the name at the matching index. With a map, use the roll number directly. Names alone would be poor keys here because two students are named Aman.
+Sometimes, we need to store data in such a way that one value can be used to retrieve another related value.
 
-| You need to store | Choose | Example |
-|-------------------|--------|---------|
-| Items by position | **List** | Third name in a class list |
-| Distinct items | **Set** | Roll numbers already registered |
-| A value for each key | **Map** | Student name for roll number 102 |
+For example, storing student names against their roll numbers.
 
-### Map Hierarchy
+```text
+Key (Roll No.)      Value (Name)
+     101       →       Asif
+     102       →       Aarav
+     103       →       Priya
+```
 
-| Interface relationship | Implementation | What it adds |
-|------------------------|----------------|--------------|
-| `Map` | `HashMap` | Fast lookup by key |
-| `Map → SequencedMap` | `LinkedHashMap` | A defined first and last entry |
-| `Map → SequencedMap → SortedMap → NavigableMap` | `TreeMap` | Sorted keys, ranges and nearest keys |
-| `Map → ConcurrentMap` | `ConcurrentHashMap` | Thread-safe updates |
+Using a `Map`, we can directly retrieve a student's name using their roll number.
 
-`LinkedHashMap` also **extends the class** `HashMap`. The table shows the interfaces you can use as reference types. `SequencedMap` joined this hierarchy in **Java 21**.
+```java
+students.get(102); // Aarav
+```
+
+## Map Hierarchy
+
+```text
+Map (interface)
+├── AbstractMap (abstract class)
+│   ├── HashMap (class)
+│   │   └── LinkedHashMap (class)
+│   ├── EnumMap (class)
+│   ├── IdentityHashMap (class)
+│   ├── WeakHashMap (class)
+│   ├── TreeMap (class)
+│   ├── ConcurrentHashMap (class)
+│   └── ConcurrentSkipListMap (class)
+│
+├── Hashtable (class) — extends Dictionary
+│   └── Properties (class)
+│
+├── SequencedMap (interface) — Java 21+
+│   ├── LinkedHashMap (class)
+│   └── SortedMap (interface)
+│       └── NavigableMap (interface)
+│           └── TreeMap (class)
+│
+└── ConcurrentMap (interface)
+    ├── ConcurrentHashMap (class)
+    └── ConcurrentNavigableMap (interface)
+        └── ConcurrentSkipListMap (class)
+
+
+ConcurrentNavigableMap — extends ConcurrentMap & NavigableMap
+```
+
+> **Note:** Some classes appear twice in the hierarchy because they extend a class and implement an interface simultaneously.
 
 ## Map Implementations — Quick Comparison
 
-| Feature | **HashMap** | **LinkedHashMap** | **TreeMap** |
-|---------|:-----------:|:-----------------:|:-----------:|
-| Internal structure | Hash table | Hash table + doubly linked list | Red-black tree |
-| Iteration order | Unspecified | Insertion or access order | Sorted by key |
-| Same key determined by | `equals()` with compatible hash | Same as HashMap | Comparison returns `0` |
-| Duplicate keys | ❌ | ❌ | ❌ |
-| Duplicate values | ✅ | ✅ | ✅ |
-| `null` key | One | One | ❌ with natural ordering |
-| `null` values | ✅ | ✅ | ✅ |
-| `get()` / `containsKey()` | O(1) average | O(1) average | O(log n) |
-| `put()` / `remove()` | O(1) average* | O(1) average* | O(log n) |
-| Full traversal | O(capacity + n) | O(n) | O(n) |
-| Thread-safe | ❌ | ❌ | ❌ |
-
-> *Hash-based insertion is amortized. An occasional resize can move many entries. All three may need to scan entries for `containsValue()`.*
+| Feature                   | **HashMap** |        **LinkedHashMap**        | **TreeMap** |
+|---------------------------|:-----------:|:-------------------------------:|:-----------:|
+| Internal structure        | Hash table | Hash table + doubly linked list | Red-black tree |
+| Ordering                  | Unspecified |         Insertion Order         | Sorted by key |
+| Duplicate keys            | ❌ |                ❌                | ❌ |
+| Duplicate values          | ✅ |                ✅                | ✅ |
+| `null` key                | One |               One               | ❌ with natural ordering |
+| `null` values             | ✅ |                ✅                | ✅ |
+| `get()` / `containsKey()` | O(1) average |          O(1) average           | O(log n) |
+| `put()` / `remove()`      | O(1) average* |          O(1) average*          | O(log n) |
+| Thread-safe               | ❌ |                ❌                | ❌ |
 
 ### Simple Memory Rule
 
-- **HashMap** — find a value by its key.
-- **LinkedHashMap** — remember the order in which keys arrived or were used.
-- **TreeMap** — answer questions such as “Which score is closest to 75 without exceeding it?”
+- **HashMap** — Fast retrieval by key.
+- **LinkedHashMap** — Maintains insertion order or access order.
+- **TreeMap** — Maintains sorted order of keys.
 
-## Core Map Methods
+# Core Map Methods
 
-### Insert, Read and Remove
+### Easy Memory Trick to Remember — PGUR5C
 
-Assume `map` is a mutable `Map<Integer, String>`. Read each row as a separate example.
+> **PGUR5C** → **Put → Get → Update → Remove → Check → Count → Clear → Convert → Compare**
 
-| Method | Example | Purpose |
-|--------|---------|---------|
-| `put(k, v)` | `map.put(1, "Java")` | Insert or replace and return the old value |
-| `putAll(m)` | `map.putAll(other)` | Copy mappings, replacing matching keys |
-| `putIfAbsent(k, v)` | `map.putIfAbsent(1, "Go")` | Write if absent or currently mapped to `null` |
-| `get(k)` | `map.get(1)` | Return the value, or `null` if absent |
-| `getOrDefault(k, d)` | `map.getOrDefault(2, "NA")` | Return the fallback only if the key is absent |
-| `containsKey(k)` | `map.containsKey(1)` | Check whether a mapping exists |
-| `containsValue(v)` | `map.containsValue("Java")` | Search the values |
-| `remove(k)` | `map.remove(1)` | Remove and return the old value |
-| `remove(k, v)` | `map.remove(1, "Go")` | Remove only a matching pair and return success |
-| `size()` / `isEmpty()` | `map.size()` | Count mappings or check for an empty map |
-| `clear()` | `map.clear()` | Remove every mapping |
+| **Category** | **Methods** | **Purpose** |
+|--------------|-------------|-------------|
+| **P — Put** | `put()`, `putAll()`, `putIfAbsent()` | Insert mappings |
+| **G — Get** | `get()`, `getOrDefault()` | Retrieve values |
+| **U — Update** | `replace()`, `replaceAll()` | Replace existing values |
+| | `compute()`, `computeIfAbsent()`, `computeIfPresent()` | Calculate values |
+| | `merge()` | Insert or combine values |
+| **R — Remove** | `remove(key)`, `remove(key, value)` | Remove mappings |
+| **C — Check** | `containsKey()`, `containsValue()` | Check existence |
+| **C — Count** | `size()`, `isEmpty()` | Check size or emptiness |
+| **C — Clear** | `clear()` | Remove all mappings |
+| **C — Convert** | `keySet()`, `values()`, `entrySet()` | Obtain collection views |
+| **C — Compare** | `equals()`, `hashCode()` | Equality and hashing |
 
-### Duplicate Keys and Null Values
+> **Note:** Convert is used as memory trick purpose...in real it doesn't convert any... it is just used to get a view
 
-```java
-Map<Integer, String> map = new HashMap<>();
-System.out.println(map.put(1, "Java"));   // null
-System.out.println(map.put(1, "Spring")); // Java
-System.out.println(map.size());           // 1
-map.put(2, null);
+### Connection with AR5C
+
+```text
+Collection → A     R  C C C C C
+Map        → P G U R  C C C C C
 ```
 
-| Expression | Key 1 | Key 2 | Key 3 |
-|------------|-------|-------|-------|
-| `get(key)` | `"Spring"` | `null` | `null` |
-| `containsKey(key)` | `true` | `true` | `false` |
-| `getOrDefault(key, "NA")` | `"Spring"` | `null` | `"NA"` |
+Simply replace **A (Add)** of Collection with **PGU (Put, Get, Update)** and retain the remaining **R5C**.
 
-> **Key Point** — A `null` result from `get()` or `put()` can mean the previous value was `null`. Use `containsKey()` when absence matters.
+---
 
-### Update Methods
-
-| Method | When does it run? | Example |
-|--------|--------------------|---------|
-| `replace(k, v)` | Key exists | `map.replace(1, "Go")` |
-| `replace(k, old, v)` | Current value matches `old` | `map.replace(1, "Go", "Java")` |
-| `replaceAll(fn)` | Each mapping | `map.replaceAll((k, v) -> "Item " + k)` |
-| `compute(k, fn)` | Always, with `null` for a missing value | `map.compute(1, (k, v) -> v == null ? "A" : v + "!")` |
-| `computeIfAbsent(k, fn)` | Absent or mapped to `null` | `map.computeIfAbsent(2, k -> "New")` |
-| `computeIfPresent(k, fn)` | Existing non-null value | `map.computeIfPresent(1, (k, v) -> v + "!")` |
-| `merge(k, v, fn)` | Insert `v` if absent or null, otherwise combine | `map.merge(1, "!", String::concat)` |
-
-If the function passed to `compute()`, `computeIfPresent()` or `merge()` returns `null`, an existing mapping is removed. With `computeIfAbsent()` a `null` result leaves the map unchanged. Supply a non-null value to `merge()`.
-
-### Traversing a Map
-
-| View | Return type | Use when you need |
-|------|-------------|-------------------|
-| `keySet()` | `Set<K>` | Unique keys |
-| `values()` | `Collection<V>` | Values, including repeats |
-| `entrySet()` | `Set<Map.Entry<K, V>>` | Both key and value |
+## Traversal Method
 
 ```java
-Map<Integer, String> students = new LinkedHashMap<>();
-students.put(101, "Aman");
-students.put(102, "Rahul");
-
-for (Map.Entry<Integer, String> entry : students.entrySet()) {
-    System.out.println(entry.getKey() + " = " + entry.getValue());
-}
-students.forEach((id, name) -> System.out.println(id + " = " + name));
+forEach(BiConsumer)
 ```
 
-These are **backed views**. Removing a key from `students.keySet()` also removes its mapping. When you need both parts, `entrySet()` saves an extra lookup. For removal during traversal, use a supported iterator's `remove()` after `next()`.
+Performs an action on each key-value pair.
 
-### Map.Entry and a Single Pair
+## Map.Entry Methods
 
-The nested interface `Map.Entry<K, V>` represents **one** mapping. Use `entry.getKey()` and `entry.getValue()` to read it. When the iterator supplies a writable entry, `entry.setValue(v)` updates that mapping. Entries returned by `Map.entry()` and navigation methods such as `floorEntry()` do not support this update.
+`Map.Entry<K, V>` is a nested interface that represents a single key-value pair.
 
-### Creating Unmodifiable Maps
+### Instance Methods
 
-| Method | Example | Purpose |
-|--------|---------|---------|
-| `Map.of()` | `Map.of(1, "A", 2, "B")` | Up to ten pairs |
-| `Map.entry()` | `Map.entry(1, "A")` | One unmodifiable entry |
-| `Map.ofEntries()` | `Map.ofEntries(Map.entry(1, "A"))` | Build from entries, including more than ten |
-| `Map.copyOf()` | `Map.copyOf(students)` | Unmodifiable snapshot of the mappings |
+| Method | Purpose |
+|---|---|
+| `getKey()` | Get the key of an entry |
+| `getValue()` | Get the value of an entry |
+| `setValue(V value)` | Update the value of an entry if supported |
 
-These factories reject `null` keys and values. Repeated keys in `of()` or `ofEntries()` throw `IllegalArgumentException`. The contained objects can still be mutable. Use `new HashMap<>(source)` for an editable copy.
+### Static Methods
 
-**Practice** — [Implementation.java](Implementation.java) covers the interface methods, traversal, views and factories.
+| Method | Purpose |
+|---|---|
+| `Map.Entry.comparingByKey()` | Compare entries by keys in natural order |
+| `Map.Entry.comparingByKey(Comparator)` | Compare entries by keys in custom order |
+| `Map.Entry.comparingByValue()` | Compare entries by values in natural order |
+| `Map.Entry.comparingByValue(Comparator)` | Compare entries by values in custom order |
+| `Map.Entry.copyOf(entry)` | Create an unmodifiable copy of a single entry |
+
+---
+
+## Static Factory Methods
+
+| **Method** | **Purpose** |
+|------------|-------------|
+| `Map.of()` | Creates an unmodifiable Map with up to 10 pairs |
+| `Map.entry()` | Creates a single unmodifiable entry |
+| `Map.ofEntries()` | Creates an unmodifiable Map from multiple entries |
+| `Map.copyOf()` | Creates an unmodifiable copy of another Map |
+
+> **Note:** These factory methods do not allow `null` keys or values. `Map.of()` and `Map.ofEntries()` reject duplicate keys.
+
+---
+
+## SequencedMap — Java 21+
+
+`SequencedMap` is an interface that extends `Map` and maintains a **defined order of key-value pairs** during traversal.
+
+- LinkedHashMap & TreeMap are only implements SequencedMap
+- `LinkedHashMap` → Insertion order or access order.
+- `TreeMap` → Sorted order of keys.
+
+| Method | Purpose |
+|--------|---------|
+| `firstEntry()` / `lastEntry()` | Get the first or last entry |
+| `pollFirstEntry()` / `pollLastEntry()` | Remove and return the first or last entry |
+| `putFirst(k, v)` / `putLast(k, v)` | Insert or move an entry to the beginning or end |
+| `reversed()` | Return a reversed view of the Map |
+| `sequencedKeySet()` | Get all keys in order |
+| `sequencedValues()` | Get all values in order |
+| `sequencedEntrySet()` | Get all key-value pairs in order |
+
+> **Note:** `firstEntry()`, `lastEntry()`, `pollFirstEntry()` and `pollLastEntry()` return `null` if the Map is empty. `putFirst()` and `putLast()` work only when supported by the implementation.
+>
+> `TreeMap` does not support `putFirst()` and `putLast()` because its ordering is determined by keys.
 
 ---
 
@@ -168,22 +212,28 @@ These factories reject `null` keys and values. Repeated keys in `of()` or `ofEnt
 
 ### Overview
 
-`HashMap` extends `AbstractMap` and implements `Map`. It stores entries in **buckets** so a lookup can usually examine a small part of the table. Use it for roll numbers, phone contacts, configuration and frequency counts.
+`HashMap<K, V>` is a **hash table-based implementation of the `Map` interface** that stores data in the form of key-value pairs, where keys are unique and values can be duplicated.
+
+It extends `AbstractMap` and uses **hashing** to store and retrieve entries efficiently, providing **O(1) average time complexity** for insertion, retrieval and removal operations.
 
 ### Main Characteristics
 
-- Fast average lookup, insertion and deletion with well-distributed hashes.
-- One `null` key, multiple `null` values and no guaranteed iteration order.
-- Grows automatically. Ordinary iterators are fail-fast on a best-effort basis.
+- Uses a Hash Table internally.
+- Stores unique keys and allows duplicate values.
+- Allows one `null` key and multiple `null` values.
+- Does not guarantee insertion order.
+- Fast insertion, retrieval and deletion — **O(1) on average**.
+- Automatically resizes when required.
+- Not synchronized (not thread-safe).
 
 ### HashMap Constructors
 
-| Constructor | Syntax | Purpose |
-|-------------|--------|---------|
-| `HashMap()` | `new HashMap<>()` | Empty map with default settings |
-| `HashMap(int initialCapacity)` | `new HashMap<>(32)` | Request an initial bucket capacity |
-| `HashMap(int initialCapacity, float loadFactor)` | `new HashMap<>(32, 0.75f)` | Specify capacity and resize ratio |
-| `HashMap(Map m)` | `new HashMap<>(other)` | Shallow copy of mappings |
+| Constructor | Syntax                     | Purpose |
+|-------------|----------------------------|---------|
+| `HashMap()` | `new HashMap<>()`          | Empty map with default settings |
+| `HashMap(int initialCapacity)` | `new HashMap<>(16)`        | Request an initial bucket capacity |
+| `HashMap(int initialCapacity, float loadFactor)` | `new HashMap<>(16, 0.75f)` | Specify capacity and resize ratio |
+| `HashMap(Map m)` | `new HashMap<>(other)`     | Shallow copy of mappings |
 
 ### Capacity vs Size vs Threshold
 
@@ -194,63 +244,32 @@ These factories reject `null` keys and values. Repeated keys in `of()` or `ofEnt
 | Load factor | Ratio used to decide when to grow | 0.75 |
 | Threshold | Usual resize boundary | 16 × 0.75 = 12 |
 
-In OpenJDK 21 a default map allocates its table when the first mapping is inserted. With ordinary distribution, adding the 13th distinct key grows a 16-slot table. Updating an existing key keeps the same size.
+### Internal Working
 
-> **Capacity is not a maximum.** To plan for 100 mappings, `HashMap.newHashMap(100)` calculates a suitable starting capacity. `new HashMap<>(100)` takes an initial capacity instead.
-
-### Internal Working and Custom Keys
-
-1. Compute a hash from the key and select a bucket.
-2. Check matching candidates by identity or `equals()`. Equal keys must have equal hash codes.
-3. Replace the value of an equal key. Different keys can share a bucket and still keep separate values.
-
-Avoid changing fields used by `equals()` and `hashCode()` while a key is stored. A changed hash can send the next lookup to the wrong bucket.
+Refer [Hash-Table.md](../C_Set/Hash-Table.md)
 
 ### HashMap-Specific Methods
 
 `clone()` returns a **shallow copy**. The two maps have separate structures and share the key and value objects. A `Map` reference does not declare `clone()`. The copy constructor avoids a cast.
 
-**Study** — [Buckets-Class.md](HashMap/Buckets-Class.md) walks through the two employee keys, collisions and resizing. Run [HashMap/Implementation.java](HashMap/Implementation.java) alongside it.
-
 ---
-
-## SequencedMap — Java 21+
-
-`SequencedMap` extends `Map` and defines an **encounter order**, the order in which entries are visited. Both `LinkedHashMap` and `TreeMap` have one, for different reasons.
-
-| Method | Purpose |
-|--------|---------|
-| `firstEntry()` / `lastEntry()` | Read an end entry, or `null` if empty |
-| `pollFirstEntry()` / `pollLastEntry()` | Remove and return an end entry, or `null` if empty |
-| `putFirst(k, v)` / `putLast(k, v)` | Insert or move an entry to an end if supported |
-| `reversed()` | Get a live view in reverse order |
-| `sequencedKeySet()` | Ordered key set |
-| `sequencedValues()` | Ordered collection of values |
-| `sequencedEntrySet()` | Ordered entry set |
-
-```java
-SequencedMap<Integer, String> courses = new LinkedHashMap<>();
-courses.put(2, "Java");
-courses.putFirst(1, "C");
-courses.putLast(3, "SQL");
-
-System.out.println(courses.firstEntry());        // 1=C
-System.out.println(courses.reversed().keySet()); // [3, 2, 1]
-System.out.println(courses.pollLastEntry());     // 3=SQL
-```
-
-The end-entry methods return snapshots. Use the map to update a mapping. A `TreeMap` determines position by comparison, so `putFirst()` and `putLast()` throw `UnsupportedOperationException`.
 
 ## LinkedHashMap
 
-### Overview and Characteristics
+`LinkedHashMap<K, V>` is a **hash table and doubly linked list-based implementation of the `Map` interface** that stores data in the form of key-value pairs while maintaining **insertion order** by default.
 
-`LinkedHashMap` extends `HashMap` and implements `SequencedMap`. The hash table supports lookup. A **doubly linked list** connects entries through `before` and `after` links to maintain order.
+It extends `HashMap` and implements `SequencedMap` (Java 21+). It uses **hashing** for fast retrieval and a **doubly linked list** to maintain the order of entries.
 
-- The head holds the first entry. The tail holds the last.
-- It follows the same rules for duplicates and `null` as `HashMap`.
-- The extra links use memory, but full iteration visits just the entries.
-- `LinkedHashSet` uses the same ordering idea for its elements.
+### Main Characteristics
+
+- Uses a Hash Table and Doubly Linked List internally.
+- Stores unique keys and allows duplicate values.
+- Allows one `null` key and multiple `null` values.
+- Maintains insertion order by default.
+- Fast insertion, retrieval and deletion — **O(1) on average**.
+- Automatically resizes when required.
+- Requires extra memory to maintain order.
+- Not synchronized (not thread-safe).
 
 ### LinkedHashMap Constructors
 
@@ -264,142 +283,251 @@ The end-entry methods return snapshots. Use the map to update a mapping. A `Tree
 
 ### Insertion Order vs Access Order
 
-Insert keys `3`, `1` and `2` in that order, then read key `1`.
+Suppose you insert three keys `10`, `20`, `30` into a `LinkedHashMap`.
 
-| Mode | Before `get(1)` | After `get(1)` |
-|------|-----------------|----------------|
-| Insertion order, default | `[3, 1, 2]` | `[3, 1, 2]` |
-| Access order, `true` | `[3, 1, 2]` | `[3, 2, 1]` |
+- **Insertion Order (`false`)** — Entries remain in the order you inserted them, even after accessing them.
+- **Access Order (`true`)** — Whenever you access an entry using `get()`, it moves to the end.
 
-In access order, reading an existing entry moves it to the end. Even `get()` can therefore change iteration order. Traverse `entrySet()` directly.
+| Operation | Insertion Order | Access Order |
+|---|---|---|
+| Insert `10, 20, 30` | `[10, 20, 30]` | `[10, 20, 30]` |
+| `get(10)` | `[10, 20, 30]` | `[20, 30, 10]` |
+| `get(20)` | `[10, 20, 30]` | `[30, 10, 20]` |
 
-### LinkedHashMap-Specific Features
+### LRU Cache (Least Recently Used)
 
-- `LinkedHashMap.newLinkedHashMap(n)` plans for an expected number of mappings.
-- `clone()` is inherited from `HashMap` and makes a shallow copy.
-- Override the protected `removeEldestEntry(eldest)` hook to limit size after insertion.
+Suppose you want to store **only 3 entries** and automatically remove the least recently used entry whenever a fourth entry is added.
 
-**LRU cache** — With a limit of three, insert `1, 2, 3`. Access `1`, so the order becomes `2, 3, 1`. Insert `4`. The least recently used key, `2`, is evicted. The cache now holds `3, 1, 4`.
+| Operation | Order of Keys |
+|---|---|
+| Insert `10, 20, 30` | `[10, 20, 30]` |
+| `get(10)` | `[20, 30, 10]` |
+| Insert `40` | `[30, 10, 40]` |
 
-**Practice** — [LinkedHashMap/Implementation.java](LinkedHashMap/Implementation.java)
+Here, `20` is automatically removed because it was the least recently used entry.
+
+**How to achieve this?**
+
+- Enable Access Order (`true`) to move recently accessed entries to the end.
+- Override `removeEldestEntry()` to return `size() > 3`, removing the first entry whenever the size exceeds 3.
+
+Together, these implement an **LRU Cache**.
+
+```java
+Map<Integer, String> map = new LinkedHashMap<>(16, 0.75f, true) {
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {
+        return size() > 3; // Maximum 3 entries
+    }
+};
+
+map.put(10, "A");
+map.put(20, "B");
+map.put(30, "C");
+
+System.out.println(map); // {10=A, 20=B, 30=C}
+
+map.get(10); // Moves 10 to the end
+
+System.out.println(map); // {20=B, 30=C, 10=A}
+
+map.put(40, "D"); // Automatically removes 20
+
+System.out.println(map); // {30=C, 10=A, 40=D}
+```
+
+- `true` → Enables Access Order.
+- `size() > 3` → Removes the eldest entry when the size exceeds 3.
+- `20` is removed because it is the **least recently used entry**.
 
 ---
 
 ## SortedMap
 
-`SortedMap` extends `SequencedMap`. Entries follow **key order**, determined by natural ordering or a comparator. The next two tables use keys `10, 20, 30, 40, 50` in ascending order.
+### Overview
 
-| Method | Result | Meaning |
-|--------|--------|---------|
-| `firstKey()` / `lastKey()` | `10` / `50` | First and last keys |
-| `headMap(30)` | `[10, 20]` | Exclude the upper bound |
-| `tailMap(30)` | `[30, 40, 50]` | Include the lower bound |
-| `subMap(20, 40)` | `[20, 30]` | Include 20, exclude 40 |
-| `comparator()` | `null` | Natural order in this example |
+`SortedMap<K, V>` is an interface that extends `SequencedMap` (Java 21+) and maintains its entries in **sorted order of keys**.
 
-Range methods return **backed map views**. The table shows just their keys. Removing an entry from the view changes the original map. Inserting a key outside the range throws `IllegalArgumentException`.
+Keys are sorted using either:
+
+- **Natural Ordering** — Default ordering using `Comparable`.
+- **Custom Ordering** — User-defined ordering using `Comparator`.
+
+### Main Characteristics
+
+- Maintains sorted order of keys.
+- Allows unique keys and duplicate values.
+- Supports natural and custom ordering.
+- Provides methods to retrieve the first and last keys.
+- Supports range-based operations.
+- Common implementation — `TreeMap`.
+
+### SortedMap-Specific Methods
+
+Assume the Map contains keys `[10, 20, 30, 40, 50]` in ascending order.
+
+| Method | Purpose | Example | Result |
+|--------|---------|---------|--------|
+| `firstKey()` | Get the first key | `firstKey()` | `10` |
+| `lastKey()` | Get the last key | `lastKey()` | `50` |
+| `headMap(k)` | Get entries before the given key | `headMap(30)` | `[10, 20]` |
+| `tailMap(k)` | Get entries from the given key onwards | `tailMap(30)` | `[30, 40, 50]` |
+| `subMap(from, to)` | Get entries within a range | `subMap(20, 40)` | `[20, 30]` |
+| `comparator()` | Get the Comparator used for sorting | `comparator()` | `null` (Natural Order) |
+
+---
 
 ## NavigableMap
 
-`NavigableMap` extends `SortedMap`. It answers nearest-key questions and gives you explicit control over range boundaries.
+### Overview
 
-| Method | Rule | Query 30 | Query 25 |
-|--------|------|:--------:|:--------:|
-| `lowerKey(k)` | Strictly smaller | 20 | 20 |
-| `floorKey(k)` | Smaller or equal | 30 | 20 |
-| `ceilingKey(k)` | Greater or equal | 30 | 30 |
-| `higherKey(k)` | Strictly greater | 40 | 30 |
+`NavigableMap<K, V>` is an interface that extends `SortedMap` and provides additional methods to find the **nearest smaller or greater keys**, retrieve entries in reverse order and customize ranges.
 
-If no matching key exists, these queries return `null`. Use `lowerEntry()`, `floorEntry()`, `ceilingEntry()` and `higherEntry()` with the same argument for the corresponding key-value pairs.
+### Main Characteristics
 
-| Method | Result shown as keys |
-|--------|----------------------|
-| `headMap(30, true)` | `[10, 20, 30]` |
-| `tailMap(30, false)` | `[40, 50]` |
-| `subMap(20, true, 40, true)` | `[20, 30, 40]` |
-| `navigableKeySet()` | `[10, 20, 30, 40, 50]` |
-| `descendingKeySet()` / `descendingMap().keySet()` | `[50, 40, 30, 20, 10]` |
+- Inherits all methods of `SortedMap`.
+- Maintains sorted order of keys.
+- Supports nearest-key searching.
+- Supports ascending and descending traversal.
+- Allows including or excluding range boundaries.
+- Common implementation — `TreeMap`.
+
+### NavigableMap-Specific Methods
+
+| Method | Purpose | Typical Complexity (TreeMap) |
+|--------|---------|------------------------------|
+| `lowerKey(k)` | Greatest key `< k` | O(log n) |
+| `floorKey(k)` | Greatest key `<= k` | O(log n) |
+| `ceilingKey(k)` | Smallest key `>= k` | O(log n) |
+| `higherKey(k)` | Smallest key `> k` | O(log n) |
+| `lowerEntry(k)` | Entry with greatest key `< k` | O(log n) |
+| `floorEntry(k)` | Entry with greatest key `<= k` | O(log n) |
+| `ceilingEntry(k)` | Entry with smallest key `>= k` | O(log n) |
+| `higherEntry(k)` | Entry with smallest key `> k` | O(log n) |
+| `firstEntry()` | Return first entry | O(log n) |
+| `lastEntry()` | Return last entry | O(log n) |
+| `pollFirstEntry()` | Remove and return first entry | O(log n) |
+| `pollLastEntry()` | Remove and return last entry | O(log n) |
+| `descendingMap()` | Reverse-order Map view | O(1) view |
+| `navigableKeySet()` | Sorted NavigableSet view of keys | O(1) view |
+| `descendingKeySet()` | Reverse-order NavigableSet view of keys | O(1) view |
+| `subMap(...)` | Range with boundary control | O(1) view |
+| `headMap(...)` | Head range with boundary control | O(1) view |
+| `tailMap(...)` | Tail range with boundary control | O(1) view |
+
+### NavigableMap Visual Memory
+
+```text
+Keys   → 10 ── 20 ── 30 ── 40 ── 50 ── 60 ── 70
+Values → A     B     C     D     E     F     G
+
+
+Search around 40
+
+lowerKey(40)     → 30        (<)
+floorKey(40)     → 40        (<=)
+ceilingKey(40)   → 40        (>=)
+higherKey(40)    → 50        (>)
+
+
+lowerEntry(40)   → 30=C      (<)
+floorEntry(40)   → 40=D      (<=)
+ceilingEntry(40) → 40=D      (>=)
+higherEntry(40)  → 50=E      (>)
+
+
+Views (Only keys shown)
+
+headMap(40, true)          → [10,20,30,40]
+tailMap(40, false)         → [50,60,70]
+subMap(20, true, 60, false) → [20,30,40,50]
+
+
+Others
+
+firstEntry()      → 10=A
+lastEntry()       → 70=G
+
+pollFirstEntry()  → Remove and return 10=A
+pollLastEntry()   → Remove and return 70=G
+
+descendingMap()   → {70=G,60=F,50=E,40=D,30=C,20=B,10=A}
+
+navigableKeySet() → [10,20,30,40,50,60,70]
+
+descendingKeySet() → [70,60,50,40,30,20,10]
+```
+
+---
 
 ## TreeMap
 
-### Overview and Characteristics
+### Overview
 
-`TreeMap` implements `NavigableMap` using a **red-black tree**. Each comparison directs the search left or right. Rebalancing prevents a long chain after sorted insertions. Lookup, insertion, removal and nearest-key queries take **O(log n)**.
+`TreeMap<K, V>` is a **Red-Black Tree-based implementation** of the `NavigableMap` interface that stores key-value pairs in sorted order of keys.
 
-- `Comparable.compareTo()` defines natural order. `Comparator.compare()` supplies a custom order.
-- A comparison result of `0` means the same key to the tree. Keep the ordering consistent with `equals()`.
-- Natural ordering rejects a `null` key. A comparator can explicitly allow it. Values may be `null`.
-- `clone()` makes a shallow copy. On an empty tree, `firstKey()` throws `NoSuchElementException` while `firstEntry()` returns `null`.
+It extends `AbstractMap` and uses a **Self-Balancing Binary Search Tree** to maintain sorted order, providing **O(log n) time complexity** for insertion, retrieval and removal operations.
 
-### Internal Working — Red-Black Tree
+### Main Characteristics
 
-The same balancing rules you studied for `TreeSet` apply here. A `TreeMap` node holds a key and its associated value.
+- Uses a Red-Black Tree internally.
+- Maintains sorted order of keys.
+- Stores unique keys and allows duplicate values.
+- Supports natural and custom ordering.
+- Does not allow `null` keys by default.
+- Allows multiple `null` values.
+- Supports range-based and nearest-key operations.
+- Insertion, retrieval and deletion — **O(log n)**.
+- Automatically balances the tree when required.
+- Not synchronized (not thread-safe).
 
-- Each node is red or black. The root and missing child leaves are black.
-- A red node cannot have a red child.
-- All paths from a node to its descendant leaves have the same number of black nodes.
-
-After a structural change, recoloring and rotations restore these rules. For example, inserting keys `10, 20, 30` in ascending order can produce a balanced tree with `20` at the root, `10` on the left and `30` on the right. The traversal order remains `10, 20, 30`.
+> **Note:** A custom Comparator that supports `null` can allow a `null` key.
 
 ### TreeMap Constructors
 
 | Constructor | Syntax | Purpose |
 |-------------|--------|---------|
-| `TreeMap()` | `new TreeMap<>()` | Natural key order |
-| `TreeMap(Comparator c)` | `new TreeMap<>(Comparator.reverseOrder())` | Custom order |
-| `TreeMap(Map m)` | `new TreeMap<>(other)` | Copy and apply natural ordering |
-| `TreeMap(SortedMap m)` | `new TreeMap<>(sorted)` | Preserve the source's ordering |
+| `TreeMap()` | `new TreeMap<>()` | Creates an empty Map with natural key ordering |
+| `TreeMap(Comparator c)` | `new TreeMap<>(Comparator.reverseOrder())` | Creates a Map with custom key ordering |
+| `TreeMap(Map m)` | `new TreeMap<>(other)` | Copies another Map using natural key ordering |
+| `TreeMap(SortedMap m)` | `new TreeMap<>(sorted)` | Copies another SortedMap with the same ordering |
 
-### Example — Grade Cutoffs
+### TreeMap-Specific Methods
 
-```java
-NavigableMap<Integer, String> grades = new TreeMap<>();
-grades.put(0, "F");
-grades.put(40, "Pass");
-grades.put(60, "First");
-grades.put(75, "Distinction");
+`TreeMap` provides all the commonly used methods of `Map`, `SequencedMap`, `SortedMap` and `NavigableMap`.
 
-System.out.println(grades.floorEntry(72)); // 60=First
-System.out.println(grades.floorEntry(75)); // 75=Distinction
-```
+| Method | Purpose |
+|--------|---------|
+| `clone()` | Creates a shallow copy of the TreeMap |
 
-A score of 75 qualifies for its own cutoff. `lowerEntry(75)` would skip that exact match.
+> **Note:** `TreeMap` does not support `putFirst()` and `putLast()` because the position of entries is determined by key sorting.
 
-**Practice** — [TreeMap/Implementation.java](SortedMap/NavigableMap/TreeMap/Implementation.java)
+### Internal Working — Red-Black Tree
 
-## Map Applications in DSA
+> **Note:** Red-Black Tree rules, rotations and recoloring are already covered in `TreeSet`. Refer to that section for detailed internal working.
 
-### Frequency Counting
+### Important Difference on an Empty TreeMap
 
-```java
-Map<Character, Integer> count = new HashMap<>();
-for (char ch : "level".toCharArray()) {
-    count.put(ch, count.getOrDefault(ch, 0) + 1);
-}
-System.out.println(count.get('e')); // 2
-```
+| Method | Result |
+|--------|--------|
+| `firstKey()` / `lastKey()` | `NoSuchElementException` |
+| `firstEntry()` / `lastEntry()` | `null` |
+| `pollFirstEntry()` / `pollLastEntry()` | `null` |
 
-The shorter update is `count.merge(ch, 1, Integer::sum)`. Use one form per loop. Both count each appearance once.
+---
 
-### Two Sum — Dry Run
+### Common DSA Applications
 
-For `[3, 2, 4]` and target `6`, store **number → earlier index**. Look up the complement before storing the current number.
+| Problem | What to Store | Useful Method |
+|---------|---------------|---------------|
+| Frequency Counting | Element → Frequency | `getOrDefault()` |
+| Two Sum | Number → Index | `containsKey()` |
+| First Non-Repeating Character | Character → Frequency | `get()` |
+| Group Words by Length | Length → List of Words | `computeIfAbsent()` |
+| Finding Nearest Grade Cutoff | Minimum Marks → Grade | `floorEntry()` |
 
-| Index | Number | Need | Result |
-|------:|-------:|-----:|--------|
-| 0 | 3 | 3 | Missing. Store `3 → 0` |
-| 1 | 2 | 4 | Missing. Store `2 → 1` |
-| 2 | 4 | 2 | Found at index 1. Return `[1, 2]` |
-
-Looking first prevents using index 0 twice. This also handles `[3, 3]` correctly. With a `HashMap` the expected time is **O(n)** and extra space is **O(n)**.
-
-| Problem | Store | Useful operation |
-|---------|-------|------------------|
-| First non-repeating character | Character → frequency | Count, then scan the original input |
-| Group words by length | Length → list of words | `computeIfAbsent()` |
-| Find a nearby cutoff | Minimum score → grade | `floorEntry()` |
-
-Run the [HashMap examples](HashMap/Implementation.java) for counting, grouping and Two Sum.
+**Practice** — [HashMap/Implementation.java](HashMap/Implementation.java)
 
 ## Learning Roadmap
 
@@ -407,7 +535,7 @@ Run the [HashMap examples](HashMap/Implementation.java) for counting, grouping a
 |------|---------------|------------|
 | **Now** | Core methods, HashMap and simple DSA questions | [Map basics](Implementation.java) |
 | **Next** | SequencedMap, LinkedHashMap, SortedMap, NavigableMap and TreeMap | [Ordered maps](LinkedHashMap/Implementation.java) |
-| **During multithreading** | ConcurrentMap, ConcurrentHashMap and atomic updates | [ConcurrentMap/About.md](ConcurrentMap/About.md) |
+| **During multithreading** | ConcurrentMap, ConcurrentHashMap and atomic updates | [ConcurrentMap/About.md](Z_ConcurrentMap/About.md) |
 | **Last priority** | EnumMap, Hashtable, IdentityHashMap and WeakHashMap | [Z_Last_Priority/About.md](Z_Last_Priority/About.md) |
 
 ## Common Mistakes and Quick Revision

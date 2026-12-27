@@ -5,92 +5,247 @@ import java.util.*;
 public class Implementation {
 
     public static void main(String[] args) {
-        compareKeys();
-        constructorsAndCopy();
-        employeesAndBoxing();
-    }
 
-    // ==========================================================
-    // 1. Equal text stored in two different String objects
-    // ==========================================================
+        /*
+         * ==========================================================
+         *                 Methods Inherited from Map
+         * ==========================================================
+         */
 
-    private static void compareKeys() {
-        // Explicit construction is deliberate here. Literals might share an object.
+        // Already implemented in E_Map/Implementation.java (PGUR5C).
+        //
+        // Put     -> put(), putAll(), putIfAbsent()
+        // Get     -> get(), getOrDefault()
+        // Update  -> replace(), replaceAll(), compute(), computeIfAbsent(),
+        //            computeIfPresent(), merge()
+        // Remove  -> remove(key), remove(key, value)
+        // Check   -> containsKey(), containsValue()
+        // Count   -> size(), isEmpty()
+        // Clear   -> clear()
+        // Convert -> keySet(), values(), entrySet() return views
+        // Compare -> equals(), hashCode()
+        //
+        // Traversal -> forEach()
+
+
+        /*
+         * ==========================================================
+         *            Basic IdentityHashMap Implementation
+         * ==========================================================
+         */
+
+        // Suppose we have two String objects containing exactly the same text.
+        // We use new String() here to make sure they are separate objects.
+
         String a = new String("Java");
         String b = new String("Java");
-        System.out.println("a.equals(b): " + a.equals(b)); // true
-        System.out.println("a == b: " + (a == b));         // false
 
-        Map<String, Integer> normal = new HashMap<>();
-        Map<String, Integer> identity = new IdentityHashMap<>();
+        System.out.println("Same Text?   " + a.equals(b)); // true
+        System.out.println("Same Object? " + (a == b));    // false
+
+
+        // ---------------------------------------------------------
+        // Using HashMap
+        // ---------------------------------------------------------
+
+        HashMap<String, Integer> normal = new HashMap<>();
+
         normal.put(a, 1);
-        normal.put(b, 2);
+        normal.put(b, 2); // Equal text, so the value at the existing key changes.
+
+        System.out.println("\nHashMap");
+        System.out.println("Size     : " + normal.size()); // 1
+        System.out.println("Using a  : " + normal.get(a)); // 2
+        System.out.println("Using b  : " + normal.get(b)); // 2
+
+
+        // ---------------------------------------------------------
+        // Using IdentityHashMap
+        // ---------------------------------------------------------
+
+        IdentityHashMap<String, Integer> identity = new IdentityHashMap<>();
+
         identity.put(a, 1);
-        identity.put(b, 2);
-        System.out.println("HashMap size: " + normal.size());          // 1
-        System.out.println("IdentityHashMap size: " + identity.size()); // 2
-        System.out.println("Normal lookup: " + normal.get(a));         // 2
-        System.out.println("Identity lookup: " + identity.get(a));     // 1
-        System.out.println("New equal key: " + identity.get(new String("Java"))); // null
-        identity.put(a, 3); // Same reference replaces its own value
-        System.out.println("Updated a: " + identity.get(a) + ", b: " + identity.get(b));
+        identity.put(b, 2); // Different references, so we have two keys.
 
-        System.out.println("String hashes: " + a.hashCode() + ", " + b.hashCode());
-        System.out.println("Identity hashes: " + System.identityHashCode(a)
-                + ", " + System.identityHashCode(b)); // These numbers can vary or collide.
-    }
+        System.out.println("\nIdentityHashMap");
+        System.out.println("Size     : " + identity.size()); // 2
+        System.out.println("Using a  : " + identity.get(a)); // 1
+        System.out.println("Using b  : " + identity.get(b)); // 2
 
-    // ==========================================================
-    // 2. Expected size, shallow copy, null and value comparison
-    // ==========================================================
+        String c = new String("Java");
 
-    private static void constructorsAndCopy() {
-        IdentityHashMap<Object, String> original = new IdentityHashMap<>(50);
-        Object first = new Object();
-        Object second = new Object();
-        String value = new String("Active");
-        original.put(first, value);
-        original.put(second, value);
-        original.put(null, null);
-        System.out.println("\nNull key exists: " + original.containsKey(null));
-        System.out.println("Same value reference: " + original.containsValue(value)); // true
-        System.out.println("Equal text only: " + original.containsValue(new String("Active"))); // false
+        System.out.println("Using c  : " + identity.get(c)); // null, c is a third object.
 
-        IdentityHashMap<Object, String> copy = new IdentityHashMap<>(original);
+        identity.put(a, 3); // Same reference as before. Only a changes.
+
+        System.out.println("\nAfter put(a, 3)");
+        System.out.println("Using a  : " + identity.get(a)); // 3
+        System.out.println("Using b  : " + identity.get(b)); // 2
+
+
+        // ---------------------------------------------------------
+        // Does containsValue() also use ==?
+        // ---------------------------------------------------------
+
+        IdentityHashMap<String, String> status = new IdentityHashMap<>();
+
+        String active = new String("Active");
+        String sameText = new String("Active");
+
+        status.put(a, active);
+        status.put(b, active); // A value can be shared.
+
+        System.out.println("\nSame Object : " + status.containsValue(active));   // true
+        System.out.println("Same Text   : " + status.containsValue(sameText)); // false
+
+        status.put(null, "Unknown");
+        status.put(null, null); // One null key. Multiple null values are allowed.
+
+        System.out.println("Has Null Key?   " + status.containsKey(null));   // true
+        System.out.println("Has Null Value? " + status.containsValue(null)); // true
+
+        // Iteration order can vary. Coordinate shared writes between threads.
+
+
+        /*
+         * ==========================================================
+         *                      Constructors (3)
+         * ==========================================================
+         */
+
+        // ---------------------------------------------------------
+        // IdentityHashMap()
+        // ---------------------------------------------------------
+
+        IdentityHashMap<String, Integer> map1 = new IdentityHashMap<>();
+
+        map1.put(a, 10);
+        map1.put(b, 20);
+
+        System.out.println("\nIdentityHashMap()");
+        System.out.println("Size : " + map1.size()); // 2
+
+
+        // ---------------------------------------------------------
+        // IdentityHashMap(int expectedMaxSize)
+        // ---------------------------------------------------------
+
+        IdentityHashMap<String, Integer> map2 = new IdentityHashMap<>(50);
+
+        System.out.println("\nIdentityHashMap(int expectedMaxSize)");
+        System.out.println("Before putAll() : " + map2.size()); // 0, space planned for 50 pairs.
+
+        map2.putAll(map1);
+
+        System.out.println("After putAll()  : " + map2.size()); // 2
+
+
+        // ---------------------------------------------------------
+        // IdentityHashMap(Map)
+        // ---------------------------------------------------------
+
+        // The copied map still recognizes the original key references a and b.
+
+        IdentityHashMap<String, Integer> map3 = new IdentityHashMap<>(map1);
+
+        System.out.println("\nIdentityHashMap(Map)");
+        System.out.println("Using a : " + map3.get(a)); // 10
+        System.out.println("Using b : " + map3.get(b)); // 20
+        System.out.println("Using c : " + map3.get(c)); // null
+
+
+        /*
+         * ==========================================================
+         *         IdentityHashMap Specific Method - clone()
+         * ==========================================================
+         */
+
+        // Shallow copy. The same objects serve as keys in both maps.
+
         @SuppressWarnings("unchecked")
-        IdentityHashMap<Object, String> clone = (IdentityHashMap<Object, String>) original.clone();
-        clone.remove(first);
-        System.out.println("Copy still finds first: " + copy.get(first)); // Active
-        System.out.println("Original size: " + original.size()); // 3
-        System.out.println("Clone size: " + clone.size());       // 2
-        Iterator<String> values = clone.values().iterator();
-        while (values.hasNext()) System.out.println("Value: " + values.next());
-    }
+        IdentityHashMap<String, Integer> copy = (IdentityHashMap<String, Integer>) map1.clone();
 
-    // ==========================================================
-    // 3. Object graphs and the boxed-integer trap
-    // ==========================================================
+        System.out.println("\nBefore Removing a");
+        System.out.println("Original Size : " + map1.size()); // 2
+        System.out.println("Clone Size    : " + copy.size()); // 2
 
-    private record EmployeeKey(int id) {}
+        copy.remove(a);
 
-    private static void employeesAndBoxing() {
-        EmployeeKey first = new EmployeeKey(101);
-        EmployeeKey second = new EmployeeKey(101);
-        System.out.println("\nEqual employees: " + first.equals(second)); // true
+        System.out.println("\nAfter Removing a from the Clone");
+        System.out.println("Original Size : " + map1.size()); // 2
+        System.out.println("Clone Size    : " + copy.size()); // 1
+        System.out.println("Clone has b?  " + copy.containsKey(b)); // true
 
-        IdentityHashMap<EmployeeKey, String> visited = new IdentityHashMap<>();
-        visited.put(first, "First node");
-        visited.put(second, "Second node");
-        System.out.println("Visited objects: " + visited.size()); // 2
-        for (Map.Entry<EmployeeKey, String> entry : visited.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + entry.getValue());
+
+        /*
+         * ==========================================================
+         *                     Identity Hash Code
+         * ==========================================================
+         */
+
+        System.out.println("\nString Hash of a   : " + a.hashCode());
+        System.out.println("String Hash of b   : " + b.hashCode());
+        System.out.println("Identity Hash of a : " + System.identityHashCode(a));
+        System.out.println("Identity Hash of b : " + System.identityHashCode(b));
+
+        // An identity hash helps find a starting slot. If occupied by a different
+        // key, the search moves along the table. This is called linear probing.
+        // Even identity hashes can collide. Only == confirms the same object.
+
+
+        /*
+         * ==========================================================
+         *             Common Mistake - Shared References
+         * ==========================================================
+         */
+
+        String x = "Java";
+        String y = "Java";
+
+        System.out.println("\nSame String Literal? " + (x == y)); // true, both use the same literal.
+
+        Integer smallA = 100;
+        Integer smallB = 100;
+        Integer largeA = 200;
+        Integer largeB = 200;
+
+        System.out.println("Same Object for 100? " + (smallA == smallB));    // true, cached.
+        System.out.println("Same Object for 200? " + (largeA == largeB));    // Depends on caching.
+        System.out.println("Same Numeric Value?  " + largeA.equals(largeB)); // true
+
+        // For ordinary roll numbers, use HashMap. We want equal numbers to match.
+
+
+        /*
+         * ==========================================================
+         *          Practice - Tracking Two Separate Objects
+         * ==========================================================
+         */
+
+        // Two lists can have equal contents. Suppose we need to visit each list once.
+
+        List<String> first = new ArrayList<>();
+        List<String> second = new ArrayList<>();
+
+        first.add("Java");
+        second.add("Java");
+
+        IdentityHashMap<List<String>, String> visited = new IdentityHashMap<>();
+
+        visited.put(first, "First List");
+        visited.put(second, "Second List");
+
+        System.out.println("\nEqual Contents? " + first.equals(second)); // true
+        System.out.println("Objects Visited : " + visited.size());     // 2
+
+        for (Map.Entry<List<String>, String> entry : visited.entrySet()) {
+            System.out.println(entry.getValue() + " -> " + entry.getKey());
         }
 
-        Integer smallA = 100, smallB = 100;
-        Integer largeA = 200, largeB = 200;
-        System.out.println("Same reference for 100: " + (smallA == smallB)); // true
-        System.out.println("Same reference for 200: " + (largeA == largeB)); // JVM-dependent
-        System.out.println("Same numeric value: " + largeA.equals(largeB)); // true
-        // Use HashMap for numeric IDs. Boxed identity can depend on caching.
+        // The same idea is useful when tracking visited objects in an object graph.
+
+        System.out.println("\nIdentityHashMap Implementation Completed.");
+
     }
 }

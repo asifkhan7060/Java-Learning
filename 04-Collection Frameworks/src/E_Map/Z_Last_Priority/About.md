@@ -88,7 +88,7 @@ System.out.println(schedule.size()); // 2
 - Rejects `null` keys and values. Reusing a key updates the existing value.
 - Uses a bucket array with linked entries for collisions. The default initial capacity is 11 and the default load factor is 0.75.
 - Synchronized methods coordinate access on the table. Two calls such as `containsKey()` followed by `put()` can still interleave with other threads.
-- For new shared maps, study [ConcurrentHashMap](../ConcurrentMap/About.md).
+- For new shared maps, study [ConcurrentHashMap](../Z_ConcurrentMap/About.md).
 
 ### Hashtable Constructors
 
