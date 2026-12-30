@@ -8,154 +8,196 @@ public class Implementation {
 
         /*
          * ==========================================================
-         *                 Methods Inherited from Map
+         *              Methods Inherited from Map and HashMap
          * ==========================================================
          */
 
-        // Already implemented in E_Map/Implementation.java (PGUR5C).
-        //
-        // Put     -> put(), putAll(), putIfAbsent()
-        // Get     -> get(), getOrDefault()
-        // Update  -> replace(), replaceAll(), compute(), computeIfAbsent(),
-        //            computeIfPresent(), merge()
-        // Remove  -> remove(key), remove(key, value)
-        // Check   -> containsKey(), containsValue()
-        // Count   -> size(), isEmpty()
-        // Clear   -> clear()
-        // Convert -> keySet(), values(), entrySet() return views
-        // Compare -> equals(), hashCode()
-        //
-        // Traversal -> forEach()
+        /*
+            PGUR5C -
+
+            Put     -> put(), putAll(), putIfAbsent()
+            Get     -> get(), getOrDefault()
+            Update  -> replace(), replaceAll(), compute(), computeIfAbsent(),
+                       computeIfPresent(), merge()
+            Remove  -> remove(key), remove(key, value)
+            Check   -> containsKey(), containsValue()
+            Count   -> size(), isEmpty()
+            Clear   -> clear()
+            Convert -> keySet(), values(), entrySet()
+            Compare -> equals(), hashCode()
+
+            E_Map/Implementation.java
+            -> Duplicates, Nulls, Traversal, Map.Entry and Static Factory Methods.
+
+            E_Map/HashMap/Implementation.java
+            -> Capacity, Load Factor, Resizing, clone() and Custom Classes.
+
+
+            LinkedHashMap Characteristics:
+
+            - Extends HashMap and implements SequencedMap (Java 21+).
+            - Uses Hash Table + Doubly Linked List internally.
+            - Maintains insertion order by default.
+            - Supports access order when configured.
+            - Unique keys and duplicate values.
+            - One null key and multiple null values.
+            - put(), get(), remove() -> O(1) on average.
+            - Traversal -> O(n).
+            - Automatically resizes when required.
+            - Requires extra memory to maintain order.
+            - Not synchronized (not thread-safe).
+
+            Internal Working:
+
+            Hash Table         -> Fast insertion, retrieval and removal.
+            Doubly Linked List -> Maintains the order of entries.
+        */
 
 
         /*
          * ==========================================================
-         *               Methods Inherited from HashMap
+         *                LinkedHashMap Constructors (5)
          * ==========================================================
          */
 
-        // LinkedHashMap extends HashMap and implements SequencedMap.
-        // Hash table        -> Fast lookup by key, O(1) on average.
-        // Doubly linked list -> Remembers the order of the entries.
-        // The links require extra memory. Shared writes need coordination.
-        // clone() is inherited from HashMap.
 
+        // ---------------------------------------------------------
+        // 1. LinkedHashMap()
+        // ---------------------------------------------------------
 
-        /*
-         * ==========================================================
-         *             Basic LinkedHashMap Implementation
-         * ==========================================================
-         */
+        // Creates an empty LinkedHashMap with default settings.
+
+        // Default Initial Capacity = 16
+        // Default Load Factor      = 0.75
+        // Default Threshold        = 16 x 0.75 = 12
+        // Default Access Order     = false (Insertion Order)
 
         LinkedHashMap<Integer, String> students = new LinkedHashMap<>();
 
         students.put(103, "Rudra");
         students.put(101, "Haya");
-        students.put(102, "Rudra"); // Duplicate value allowed.
+        students.put(102, "Arman");
 
-        System.out.println("Insertion Order : " + students); // {103=Rudra, 101=Haya, 102=Rudra}
+        System.out.println("LinkedHashMap()");
 
-        students.put(101, "Arman"); // Changes the name. Key 101 stays in the middle.
+        System.out.println("Students : " + students); // {103=Rudra, 101=Haya, 102=Arman}
 
-        System.out.println("After put()     : " + students); // {103=Rudra, 101=Arman, 102=Rudra}
+        System.out.println("Keys : " + students.keySet()); // [103, 101, 102]
 
-        students.put(null, "Aman");
-        students.put(null, "Priya"); // One null key.
-        students.put(104, null);
-        students.put(105, null);     // Multiple null values.
-
-        System.out.println("After Nulls     : " + students);
+        // Keys maintain their insertion order even though they were inserted in an unsorted sequence.
 
 
-        /*
-         * ==========================================================
-         *                      Constructors (5)
-         * ==========================================================
-         */
+        // What happens if we update an existing key?
 
-        // ---------------------------------------------------------
-        // LinkedHashMap()
-        // ---------------------------------------------------------
+        students.put(101, "Aman");
 
-        LinkedHashMap<Integer, String> map1 = new LinkedHashMap<>();
+        System.out.println("\nAfter Updating 101 : " + students); // {103=Rudra, 101=Aman, 102=Arman}
 
-        map1.put(10, "A");
-        map1.put(20, "B");
-        map1.put(30, "C");
-
-        System.out.println("\nLinkedHashMap()");
-        System.out.println(map1); // {10=A, 20=B, 30=C}
+        // Only the value changes.
+        // The position of key 101 remains unchanged.
 
 
         // ---------------------------------------------------------
-        // LinkedHashMap(int initialCapacity)
+        // 2. LinkedHashMap(int initialCapacity)
         // ---------------------------------------------------------
 
-        LinkedHashMap<Integer, String> map2 = new LinkedHashMap<>(32);
+        // Creates a LinkedHashMap with the specified initial capacity.
+
+        LinkedHashMap<Integer, String> batch = new LinkedHashMap<>(32);
 
         System.out.println("\nLinkedHashMap(int initialCapacity)");
-        System.out.println("Initial Size : " + map2.size()); // 0
 
-        map2.put(30, "C");
-        map2.put(10, "A");
+        System.out.println("Initial Size : " + batch.size()); // 0
 
-        System.out.println("After put()  : " + map2); // {30=C, 10=A}
+        batch.put(30, "C");
+        batch.put(10, "A");
+
+        System.out.println("Current Size : " + batch.size()); // 2
+        System.out.println("Batch        : " + batch);        // {30=C, 10=A}
+
+        // Initial Capacity = 32
+        // Load Factor      = 0.75
+        // Threshold        = 32 x 0.75 = 24
 
 
         // ---------------------------------------------------------
-        // LinkedHashMap(int initialCapacity, float loadFactor)
+        // 3. LinkedHashMap(int initialCapacity, float loadFactor)
         // ---------------------------------------------------------
 
-        // As in HashMap, the table grows automatically when needed.
+        // Creates a LinkedHashMap with custom capacity and load factor.
 
-        LinkedHashMap<Integer, String> map3 = new LinkedHashMap<>(32, 0.75f);
+        LinkedHashMap<Integer, String> grades = new LinkedHashMap<>(4, 0.75f);
 
-        map3.putAll(map2);
+        grades.put(30, "C");
+        grades.put(10, "A");
+        grades.put(20, "B");
 
         System.out.println("\nLinkedHashMap(int initialCapacity, float loadFactor)");
-        System.out.println(map3); // {30=C, 10=A}
+
+        System.out.println("Before Resize : " + grades); // {30=C, 10=A, 20=B}
+
+        grades.put(40, "D");
+
+        System.out.println("After Resize  : " + grades); // {30=C, 10=A, 20=B, 40=D}
+
+        // Threshold = 4 x 0.75 = 3
+
+        // Adding the fourth distinct key triggers resizing.
+        // Insertion order is maintained even after resizing.
 
 
         // ---------------------------------------------------------
-        // LinkedHashMap(int initialCapacity, float loadFactor, boolean accessOrder)
+        // 4. LinkedHashMap(int initialCapacity, float loadFactor,
+        //                  boolean accessOrder)
         // ---------------------------------------------------------
 
-        // false -> Insertion order (default).
-        // true  -> Access order. A successful get() moves that entry to the end.
+        // Allows us to choose between Insertion Order and Access Order.
 
-        LinkedHashMap<Integer, String> access = new LinkedHashMap<>(16, 0.75f, true);
+        // false -> Insertion Order (Default)
+        // true  -> Access Order
 
-        access.putAll(map1);
+        LinkedHashMap<Integer, String> access =
+                new LinkedHashMap<>(16, 0.75f, true);
+
+        access.put(10, "A");
+        access.put(20, "B");
+        access.put(30, "C");
 
         System.out.println("\nLinkedHashMap(int, float, boolean)");
-        System.out.println("Initial Order : " + access.keySet()); // [10, 20, 30]
+
+        System.out.println("Before get() : " + access.keySet()); // [10, 20, 30]
+
+        access.get(10);
+
+        System.out.println("After get()  : " + access.keySet()); // [20, 30, 10]
+
+        // Since accessOrder is true, accessing key 10 moves its entry to the end.
 
 
         // ---------------------------------------------------------
-        // LinkedHashMap(Map)
+        // 5. LinkedHashMap(Map m)
         // ---------------------------------------------------------
 
-        // A new insertion-order map starts with the source's traversal order.
+        // Creates a new LinkedHashMap by copying another Map in its current iteration order.
 
-        LinkedHashMap<Integer, String> map5 = new LinkedHashMap<>(map2);
+        LinkedHashMap<Integer, String> batchCopy = new LinkedHashMap<>(batch);
 
-        System.out.println("\nLinkedHashMap(Map)");
-        System.out.println("Original : " + map2);
+        System.out.println("\nLinkedHashMap(Map m)");
 
-        map5.put(20, "B");
+        System.out.println("Original : " + batch); // {30=C, 10=A}
 
-        System.out.println("Copy after put() : " + map5); // {30=C, 10=A, 20=B}
-        System.out.println("Original         : " + map2); // {30=C, 10=A}
+        System.out.println("Copy     : " + batchCopy); // {30=C, 10=A}
 
+        batchCopy.put(20, "B");
 
-        // ---------------------------------------------------------
-        // LinkedHashMap.newLinkedHashMap(expectedSize) - Java 19+
-        // ---------------------------------------------------------
+        System.out.println("\nAfter Adding 20 to Copy");
 
-        LinkedHashMap<Integer, String> planned = LinkedHashMap.newLinkedHashMap(100);
+        System.out.println("Original : " + batch); // {30=C, 10=A}
 
-        System.out.println("\nExpected Pairs : 100");
-        System.out.println("Actual Size    : " + planned.size()); // 0
+        System.out.println("Copy     : " + batchCopy); // {30=C, 10=A, 20=B}
+
+        // Creates a shallow copy.
+        // The new Map uses insertion order by default.
 
 
         /*
@@ -164,50 +206,58 @@ public class Implementation {
          * ==========================================================
          */
 
-        // Both maps start with the same three pairs. Watch the keys after each read.
+        /*
+            Insertion Order (false)
+            -> Maintains the order in which entries were inserted.
 
-        LinkedHashMap<Integer, String> insertion = new LinkedHashMap<>(map1);
+            Access Order (true)
+            -> Moves the most recently accessed entry to the end.
+        */
 
-        System.out.println("\nBefore get()");
-        System.out.println("Insertion Order : " + insertion.keySet()); // [10, 20, 30]
-        System.out.println("Access Order    : " + access.keySet());    // [10, 20, 30]
+        LinkedHashMap<Integer, String> insertionOrder = new LinkedHashMap<>();
 
-        insertion.get(10);
-        access.get(10);
+        LinkedHashMap<Integer, String> accessOrder = new LinkedHashMap<>(16, 0.75f, true);
 
-        System.out.println("\nAfter get(10)");
-        System.out.println("Insertion Order : " + insertion.keySet()); // [10, 20, 30]
-        System.out.println("Access Order    : " + access.keySet());    // [20, 30, 10]
+        insertionOrder.put(10, "A");
+        insertionOrder.put(20, "B");
+        insertionOrder.put(30, "C");
 
-        insertion.get(20);
-        access.get(20);
+        accessOrder.putAll(insertionOrder);
 
-        System.out.println("\nAfter get(20)");
-        System.out.println("Insertion Order : " + insertion.keySet()); // [10, 20, 30]
-        System.out.println("Access Order    : " + access.keySet());    // [30, 10, 20]
+        System.out.println();
+        System.out.println("InsertionOrder: "+insertionOrder.keySet());
+        System.out.println("AccessOrder: "+accessOrder.keySet());
 
-        // Updating an existing key with put() also counts as an access.
+        // ---------------------------------------------------------
+        // Updating an Existing Key
+        // ---------------------------------------------------------
 
-        insertion.put(10, "Updated");
-        access.put(10, "Updated");
+        insertionOrder.put(10, "Updated");
+        accessOrder.put(10, "Updated");
 
-        System.out.println("\nAfter put(10, Updated)");
-        System.out.println("Insertion Order : " + insertion.keySet()); // [10, 20, 30]
-        System.out.println("Access Order    : " + access.keySet());    // [30, 20, 10]
+        System.out.println("After put(10, Updated)");
+
+        System.out.println("Insertion Order : " + insertionOrder.keySet()); // [10, 20, 30]
+
+        System.out.println("Access Order    : " + accessOrder.keySet()); // [20, 30, 10]
+
+        // Updating an existing key using put() also counts as an access.
 
 
         // ---------------------------------------------------------
-        // Traversing an Access-Order Map
+        // Traversal of an Access-Order Map
         // ---------------------------------------------------------
 
-        // Use entry.getValue() inside the loop.
-        // Calling access.get(key) could move an entry while you are iterating.
+        System.out.println("\nTraversal of Access-Order Map");
 
-        System.out.println("\nUsing entrySet()");
+        for (Map.Entry<Integer, String> entry : accessOrder.entrySet()) {
 
-        for (Map.Entry<Integer, String> entry : access.entrySet()) {
-            System.out.println(entry.getKey() + " -> " + entry.getValue());
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+
         }
+
+        // Note: Use entry.getKey() & entry.getValue() during traversal.
+        // Calling accessOrder.get(key) may change the order and cause ConcurrentModificationException.
 
 
         /*
@@ -216,7 +266,22 @@ public class Implementation {
          * ==========================================================
          */
 
-        // Map exposes the common methods. Use SequencedMap for operations at either end.
+        /*
+            putFirst()          -> Insert or move to the beginning.
+            putLast()           -> Insert or move to the end.
+
+            firstEntry()        -> Read first entry.
+            lastEntry()         -> Read last entry.
+
+            pollFirstEntry()    -> Remove and return first entry.
+            pollLastEntry()     -> Remove and return last entry.
+
+            sequencedKeySet()   -> Ordered view of keys.
+            sequencedValues()   -> Ordered view of values.
+            sequencedEntrySet() -> Ordered view of entries.
+
+            reversed()          -> Reverse-order view.
+        */
 
         SequencedMap<Integer, String> map = new LinkedHashMap<>();
 
@@ -224,135 +289,187 @@ public class Implementation {
         map.put(30, "C");
         map.put(40, "D");
 
+        System.out.println("\nOriginal Map : " + map); // {20=B, 30=C, 40=D}
+
 
         // ---------------------------------------------------------
-        // putFirst(key, value)
+        // 1. putFirst(key, value)
         // ---------------------------------------------------------
+
+        // Inserts an entry at the beginning.
+        // Returns the previous value or null.
 
         System.out.println("\nBefore putFirst() : " + map);
 
-        map.putFirst(10, "A"); // Adds 10 at the beginning.
+        String firstResult = map.putFirst(10, "A");
+
+        System.out.println("Returned Value    : " + firstResult); // null
 
         System.out.println("After putFirst()  : " + map); // {10=A, 20=B, 30=C, 40=D}
 
 
         // ---------------------------------------------------------
-        // putLast(key, value)
+        // 2. putLast(key, value)
         // ---------------------------------------------------------
+
+        // Inserts an entry at the end.
+        // Returns the previous value or null.
 
         System.out.println("\nBefore putLast() : " + map);
 
-        map.putLast(50, "E"); // Adds 50 at the end.
+        String lastResult = map.putLast(50, "E");
+
+        System.out.println("Returned Value   : " + lastResult); // null
 
         System.out.println("After putLast()  : " + map); // {10=A, 20=B, 30=C, 40=D, 50=E}
 
 
         // ---------------------------------------------------------
-        // firstEntry() and lastEntry()
+        // 3. firstEntry() and lastEntry()
         // ---------------------------------------------------------
 
-        // Read a whole pair without removing it.
+        // Returns the first or last key-value pair without removing it.
 
         System.out.println("\nFirst Entry : " + map.firstEntry()); // 10=A
-        System.out.println("Last Entry  : " + map.lastEntry());  // 50=E
-        System.out.println("Map         : " + map);
+
+        System.out.println("Last Entry  : " + map.lastEntry()); // 50=E
+
+        System.out.println("Map         : " + map); // {10=A, 20=B, 30=C, 40=D, 50=E}
+
+        // Returns null if the Map is empty.
 
 
         // ---------------------------------------------------------
-        // sequencedKeySet(), sequencedValues() and sequencedEntrySet()
+        // 4. sequencedKeySet(), sequencedValues(), sequencedEntrySet()
         // ---------------------------------------------------------
 
-        // These ordered views also let us read from either end.
+        // Similar to keySet(), values() and entrySet().
+        // Additionally supports sequenced operations.
 
         SequencedSet<Integer> keys = map.sequencedKeySet();
+
         SequencedCollection<String> values = map.sequencedValues();
+
         SequencedSet<Map.Entry<Integer, String>> entries = map.sequencedEntrySet();
 
-        System.out.println("\nKeys        : " + keys);    // [10, 20, 30, 40, 50]
-        System.out.println("Values      : " + values);  // [A, B, C, D, E]
-        System.out.println("Entries     : " + entries);
-        System.out.println("First Key   : " + keys.getFirst()); // 10
-        System.out.println("Last Value  : " + values.getLast()); // E
+        System.out.println("\nKeys    : " + keys); // [10, 20, 30, 40, 50]
+
+        System.out.println("Values  : " + values); // [A, B, C, D, E]
+
+        System.out.println("Entries : " + entries); // [10=A, 20=B, 30=C, 40=D, 50=E]
+
+
+        // Accessing first and last elements directly.
+
+        System.out.println("\nFirst Key   : " + keys.getFirst());    // 10
+        System.out.println("Last Key    : " + keys.getLast());     // 50
+
+        System.out.println("First Value : " + values.getFirst()); // A
+        System.out.println("Last Value  : " + values.getLast());  // E
+
+        System.out.println("First Entry : " + entries.getFirst()); // 10=A
+        System.out.println("Last Entry  : " + entries.getLast());  // 50=E
 
 
         // ---------------------------------------------------------
-        // reversed()
+        // 5. reversed()
         // ---------------------------------------------------------
+
+        // Returns a reverse-order view of the original Map.
+        // Return Type -> SequencedMap<K, V>
 
         SequencedMap<Integer, String> reverse = map.reversed();
 
-        System.out.println("\nOriginal     : " + map.keySet());     // [10, 20, 30, 40, 50]
-        System.out.println("Reverse View : " + reverse.keySet()); // [50, 40, 30, 20, 10]
+        System.out.println("\nOriginal Map : " + map); // {10=A, 20=B, 30=C, 40=D, 50=E}
 
-        // Move an existing key. The size stays the same.
+        System.out.println("Reverse View : " + reverse); // {50=E, 40=D, 30=C, 20=B, 10=A}
 
-        map.putFirst(30, "C");
-
-        System.out.println("\nAfter moving 30 to the front");
-        System.out.println("Original     : " + keys);             // [30, 10, 20, 40, 50]
-        System.out.println("Reverse View : " + reverse.keySet()); // [50, 40, 20, 10, 30]
-
-        // The same reverse view shows our change.
-
-        map.putLast(30, "C");
-
-        System.out.println("After moving 30 to the end : " + keys); // [10, 20, 40, 50, 30]
+        // reversed() returns a backed view.
+        // Changes in the original Map are reflected in the reverse view.
 
 
         // ---------------------------------------------------------
-        // pollFirstEntry()
+        // 6. pollFirstEntry()
         // ---------------------------------------------------------
+
+        // Removes and returns the first key-value pair.
+        // Return Type -> Map.Entry<K, V>
 
         System.out.println("\nBefore pollFirstEntry() : " + map);
+
         System.out.println("Removed Entry           : " + map.pollFirstEntry()); // 10=A
-        System.out.println("After pollFirstEntry()  : " + map);
+
+        System.out.println("After pollFirstEntry()  : " + map); // {20=B, 40=D, 50=E, 30=C}
 
 
         // ---------------------------------------------------------
-        // pollLastEntry()
+        // 7. pollLastEntry()
         // ---------------------------------------------------------
+
+        // Removes and returns the last key-value pair.
+        // Return Type -> Map.Entry<K, V>
 
         System.out.println("\nBefore pollLastEntry() : " + map);
+
         System.out.println("Removed Entry          : " + map.pollLastEntry()); // 30=C
+
         System.out.println("After pollLastEntry()  : " + map); // {20=B, 40=D, 50=E}
 
-        // On an empty map, both read methods and both poll methods return null.
+        // Both poll methods return null if the Map is empty.
 
 
         /*
          * ==========================================================
-         *                   Shallow Copy - clone()
+         *              LinkedHashMap-Specific Methods
          * ==========================================================
          */
 
-        @SuppressWarnings("unchecked")
-        LinkedHashMap<Integer, String> copy = (LinkedHashMap<Integer, String>) map2.clone();
+        // 1. newLinkedHashMap()
+        // 2. removeEldestEntry()
 
-        copy.remove(30);
 
-        System.out.println("\nAfter Modifying the Clone");
-        System.out.println("Original : " + map2); // {30=C, 10=A}
-        System.out.println("Clone    : " + copy); // {10=A}
+        // ---------------------------------------------------------
+        // 1. LinkedHashMap.newLinkedHashMap(int numMappings) - Java 19+
+        // ---------------------------------------------------------
 
+        // Static method that creates a LinkedHashMap based on the expected number of key-value pairs.
+
+        LinkedHashMap<Integer, String> planned = LinkedHashMap.newLinkedHashMap(100);
+
+        System.out.println("\nLinkedHashMap.newLinkedHashMap()");
+
+        System.out.println("Actual Size : " + planned.size()); // 0
+
+        // Same concept as HashMap.newHashMap(100).
+        // Java calculates the suitable initial capacity automatically.
+
+
+        // ---------------------------------------------------------
+        // 2. removeEldestEntry() - LRU(Least Recently Used) Cache
+        // ---------------------------------------------------------
 
         /*
-         * ==========================================================
-         *              LRU Cache - Least Recently Used
-         * ==========================================================
-         */
+            removeEldestEntry() is a protected method.
 
-        // Keep only 3 entries. Which entry should leave when we add the fourth?
-        // Access order keeps the least recently used entry at the front.
+            - Called automatically after inserting a new entry.
+            - Returns false by default.
+            - Can be overridden to limit the maximum Map size.
+        */
+
+
+        // Example -> Create an LRU Cache with maximum 3 entries.
 
         Map<Integer, String> cache = new LinkedHashMap<>(16, 0.75f, true) {
 
-            // After adding a new entry, Java calls this method.
-            // Returning true removes the eldest entry.
             @Override
             protected boolean removeEldestEntry(Map.Entry<Integer, String> eldest) {
                 return size() > 3;
             }
         };
+
+        // true       -> Enables Access Order.
+        // size() > 3 -> Removes the eldest entry when size exceeds 3.
+
 
         cache.put(10, "A");
         cache.put(20, "B");
@@ -360,14 +477,23 @@ public class Implementation {
 
         System.out.println("\nOriginal Cache : " + cache); // {10=A, 20=B, 30=C}
 
-        cache.get(10); // We just used 10. Now 20 is at the front.
+        cache.get(10);
 
         System.out.println("After get(10)  : " + cache); // {20=B, 30=C, 10=A}
 
-        cache.put(40, "D"); // Size reaches 4, so removeEldestEntry() removes 20.
+        // Key 10 moves to the end because it was recently accessed.
+        // Key 20 is now the least recently used entry.
+
+        cache.put(40, "D");
 
         System.out.println("After put(40)  : " + cache); // {30=C, 10=A, 40=D}
-        System.out.println("Is 20 present? " + cache.containsKey(20)); // false
+
+        // Adding 40 temporarily increases the size to 4.
+        // removeEldestEntry() returns true.
+        // Therefore, key 20 is automatically removed.
+
+        // Remember: Access Order + Size-Based Removal = LRU Cache
+
 
         System.out.println("\nLinkedHashMap Implementation Completed.");
 
