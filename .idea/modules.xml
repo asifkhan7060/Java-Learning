@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/01-Intro &amp; Installation/01-Intro &amp; Installation.iml" filepath="$PROJECT_DIR$/01-Intro &amp; Installation/01-Intro &amp; Installation.iml" />
+      <module fileurl="file://$PROJECT_DIR$/02-Basics/02-Basics.iml" filepath="$PROJECT_DIR$/02-Basics/02-Basics.iml" />
+      <module fileurl="file://$PROJECT_DIR$/03-OOPs/03-OOPs.iml" filepath="$PROJECT_DIR$/03-OOPs/03-OOPs.iml" />
+      <module fileurl="file://$PROJECT_DIR$/04-Collection Frameworks/04-Collection Frameworks.iml" filepath="$PROJECT_DIR$/04-Collection Frameworks/04-Collection Frameworks.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/Java.iml" filepath="$PROJECT_DIR$/.idea/Java.iml" />
+    </modules>
+  </component>
+</project>
